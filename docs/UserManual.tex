@@ -1,5 +1,5 @@
 % =============================================================
-%  MechanicPro --- User Manual
+%  Carjack --- User Manual
 %  Template: Professional / Modern / Clean
 % =============================================================
 
@@ -69,7 +69,7 @@ left=3cm,  right=2.5cm
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{%
-	\small\color{TextGray}\textit{MechanicPro \textemdash{} User Manual}%
+	\small\color{TextGray}\textit{Carjack \textemdash{} User Manual}%
 }
 \fancyhead[R]{%
 	\small\color{TextGray}v1.0.0%
@@ -137,10 +137,10 @@ left=3cm,  right=2.5cm
 	linkcolor   = Blue,
 	urlcolor    = Blue,
 	citecolor   = Blue,
-	pdftitle    = {MechanicPro - User Manual},
+	pdftitle    = {Carjack - User Manual},
 	pdfauthor   = {Eduardo Freitas Fernandes},
 	pdfsubject  = {User Manual},
-	pdfkeywords = {MechanicPro, mechanic shop, user manual},
+	pdfkeywords = {Carjack, mechanic shop, user manual},
 }
 
 % -- Custom Commands ------------------------------------------
@@ -214,7 +214,7 @@ left=3cm,  right=2.5cm
 	\end{quote}
 	\vfill
 	\noindent\small\color{TextGray}
-	\textbf{Keywords:} MechanicPro, user manual, mechanic shop,
+	\textbf{Keywords:} Carjack, user manual, mechanic shop,
 	service orders, clients, vehicles, CSV, PDF.
 	\clearpage
 }
@@ -265,7 +265,7 @@ left=3cm,  right=2.5cm
 		\hspace{1.2cm}
 		\begin{minipage}{0.82\textwidth}
 			
-			{\color{Navy}\Huge\bfseries\scalebox{2.0}{MechanicPro}}
+			{\color{Navy}\Huge\bfseries\scalebox{2.0}{Carjack}}
 			
 			\vspace{0.3cm}
 			{\color{TextGray}\large Management System for a Mechanic Shop}
@@ -312,7 +312,7 @@ left=3cm,  right=2.5cm
 	\coverpage
 	
 	\abstractpage{%
-		This document is the user manual for \textbf{MechanicPro}, a desktop
+		This document is the user manual for \textbf{Carjack}, a desktop
 		application for managing the operations of a mechanic shop. It covers
 		everything a user needs to install and run the application, navigate its
 		interface, and perform all available tasks.
@@ -362,16 +362,16 @@ left=3cm,  right=2.5cm
 	\chapter{Introduction}
 	
 	\section{About This Manual}
-	This manual is designed to guide you through the installation, setup, and daily use of MechanicPro. It provides step-by-step instructions for managing your shop's core operations, including clients, vehicles, and service orders.
+	This manual is designed to guide you through the installation, setup, and daily use of Carjack. It provides step-by-step instructions for managing your shop's core operations, including clients, vehicles, and service orders.
 	
 	The document is structured sequentially, starting from basic installation and interface navigation, progressing to core workflows like creating service orders, and finishing with data management tasks such as CSV exports and PDF generation. 
 	
 	This manual is intended for end-users: shop owners, managers, and mechanics. It covers the practical application of the software. It does \emph{not} cover technical architecture, database design, or developer setup.
 	
-	\section{About MechanicPro}
-	MechanicPro is a fast, secure, and easy-to-use desktop application specifically designed for mechanic shops. It replaces paper records and complicated spreadsheets with a streamlined digital system.
+	\section{About Carjack}
+	Carjack is a fast, secure, and easy-to-use desktop application specifically designed for mechanic shops. It replaces paper records and complicated spreadsheets with a streamlined digital system.
 	
-	With MechanicPro, you can:
+	With Carjack, you can:
 	\begin{itemize}
 		\item Register clients and their vehicles.
 		\item Track service orders, including parts, labor, and mileage.
@@ -380,7 +380,7 @@ left=3cm,  right=2.5cm
 		\item Back up your data at any time via CSV export.
 	\end{itemize}
 	
-	\notebox{MechanicPro runs entirely offline. All your data is stored securely on your local computer, ensuring complete privacy and fast access without requiring an internet connection.}
+	\notebox{Carjack runs entirely offline. All your data is stored securely on your local computer, ensuring complete privacy and fast access without requiring an internet connection.}
 	
 	\section{Conventions Used in This Manual}
 	
@@ -434,10 +434,10 @@ left=3cm,  right=2.5cm
 	\subsection{Windows}
 	
 	\begin{steps}
-		\item Download the \texttt{MechanicPro\_1.0.0\_x64.msi} installer.
+		\item Download the \texttt{Carjack\_1.0.0\_x64.msi} installer.
 		\item Double-click the installer file.
 		\item Follow the on-screen instructions.
-		\item Launch \ui{MechanicPro} from the Start Menu or the desktop shortcut.
+		\item Launch \ui{Carjack} from the Start Menu or the desktop shortcut.
 	\end{steps}
 	
 	\notebox{Windows may show a security warning on first launch because the
@@ -447,8 +447,8 @@ left=3cm,  right=2.5cm
 	\subsection{macOS}
 	
 	\begin{steps}
-		\item Download the \texttt{MechanicPro\_1.0.0\_x64.dmg} file.
-		\item Open the \texttt{.dmg} and drag \ui{MechanicPro} to your
+		\item Download the \texttt{Carjack\_1.0.0\_x64.dmg} file.
+		\item Open the \texttt{.dmg} and drag \ui{Carjack} to your
 		\ui{Applications} folder.
 		\item On first launch, right-click the app and select \ui{Open}.
 	\end{steps}
@@ -457,16 +457,16 @@ left=3cm,  right=2.5cm
 	
 	\begin{steps}
 		\item Download the \texttt{.deb} or \texttt{.AppImage} package.
-		\item Install with \texttt{sudo dpkg -i MechanicPro\_1.0.0\_amd64.deb}
+		\item Install with \texttt{sudo dpkg -i Carjack\_1.0.0\_amd64.deb}
 		or make the AppImage executable and run it directly.
 	\end{steps}
 	
 	\section{First Launch}
-	When you open MechanicPro for the very first time, the application will automatically set up your secure, local database file. This process is instant and requires no configuration on your part.
+	When you open Carjack for the very first time, the application will automatically set up your secure, local database file. This process is instant and requires no configuration on your part.
 	
 	Because the database is new, your \ui{Dashboard} will be empty, showing zero clients, vehicles, and service orders. You are now ready to begin adding your shop's data.
 	
-	\notebox{MechanicPro stores all data locally on your machine. No account or
+	\notebox{Carjack stores all data locally on your machine. No account or
 		internet connection is required.}
 	
 	% =============================================================
@@ -475,7 +475,7 @@ left=3cm,  right=2.5cm
 	\chapter{Interface Overview}
 	
 	\section{Main Window}
-	The MechanicPro window is divided into two primary areas: the \textbf{Sidebar} on the left, which contains the main navigation menu, and the \textbf{Main Content Area} on the right, which displays the currently selected view (see Figure~\ref{fig:main_content}).
+	The Carjack window is divided into two primary areas: the \textbf{Sidebar} on the left, which contains the main navigation menu, and the \textbf{Main Content Area} on the right, which displays the currently selected view (see Figure~\ref{fig:main_content}).
 	
     \begin{figure}[H]
 		\centering
@@ -611,7 +611,7 @@ left=3cm,  right=2.5cm
 	\chapter{Service Orders}
 	
 	\section{Overview}
-	A Service Order is the core document in MechanicPro. It records a specific job performed on a vehicle. It includes the vehicle's mileage, itemized operations (parts or tasks), total labor hours, your hourly rate, and the final calculated price.
+	A Service Order is the core document in Carjack. It records a specific job performed on a vehicle. It includes the vehicle's mileage, itemized operations (parts or tasks), total labor hours, your hourly rate, and the final calculated price.
 	
 	\section{Creating a Service Order}
 	
@@ -690,7 +690,7 @@ left=3cm,  right=2.5cm
 	\chapter{Data Management}
 	
 	\section{Exporting Data to CSV}
-	MechanicPro allows you to export your data (Clients, Vehicles, and Service Orders) at any time to standard CSV files, which can be opened in Excel or Google Sheets.
+	Carjack allows you to export your data (Clients, Vehicles, and Service Orders) at any time to standard CSV files, which can be opened in Excel or Google Sheets.
 	
 	\begin{steps}
 		\item Navigate to the \ui{Import / Export} section in the sidebar.
@@ -760,7 +760,7 @@ left=3cm,  right=2.5cm
 		Make an export backup before importing new data.}
 	
 	\section{Generating PDF Documents}
-	MechanicPro includes a built-in PDF generator for creating professional invoices and service summaries.
+	Carjack includes a built-in PDF generator for creating professional invoices and service summaries.
 	
 	\begin{steps}
 		\item Open a finalized service order from the \ui{Service Orders} list.
@@ -806,12 +806,12 @@ left=3cm,  right=2.5cm
 	
 	\section{Data File Location}
 	\label{sec:dataLocation}
-	If you need to manually back up your database file, or if you are moving MechanicPro to a new computer, you can find the SQLite database file at the following standard locations depending on your operating system:
+	If you need to manually back up your database file, or if you are moving Carjack to a new computer, you can find the SQLite database file at the following standard locations depending on your operating system:
 	
 	\begin{itemize}
-		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}MechanicPro\textbackslash{}mechanicpro.db}
-		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/MechanicPro/mechanicpro.db}
-		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/MechanicPro/mechanicpro.db}
+		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}Carjack\textbackslash{}mechanicpro.db}
+		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/Carjack/mechanicpro.db}
+		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/Carjack/mechanicpro.db}
 	\end{itemize}
 	
 	\notebox{You can back up your data by simply copying this \texttt{mechanicpro.db} file to a safe location (such as a USB drive or cloud folder) while the application is closed.}

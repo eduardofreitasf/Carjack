@@ -1,10 +1,10 @@
-# MechanicPro Publicity Website
+# Carjack Publicity Website
 
-This is the static landing page for [MechanicPro](https://github.com/eduardofreitasf/MechanicPro), the ultimate desktop management system for mechanic shops built with Tauri and React.
+This is the static landing page for [Carjack](https://github.com/eduardofreitasf/Carjack), the ultimate desktop management system for mechanic shops built with Tauri and React.
 
 ## Overview
 
-This website serves as the publicity and download page for the MechanicPro application. It highlights the main features of the desktop app, displays UI mockups, and provides links to the project's source code and latest releases.
+This website serves as the publicity and download page for the Carjack application. It highlights the main features of the desktop app, displays UI mockups, and provides links to the project's source code and latest releases.
 
 ## Tech Stack
 

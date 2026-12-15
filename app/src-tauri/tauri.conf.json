@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MechanicPro",
-  "mainBinaryName": "MechanicPro",
+  "productName": "Carjack",
+  "mainBinaryName": "Carjack",
   "version": "1.3.0",
-  "identifier": "com.asus.mechanicpro",
+  "identifier": "com.eduardofreitasf.carjack",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "MechanicPro",
+        "title": "Carjack",
         "width": 800,
         "height": 600,
         "minWidth": 800,

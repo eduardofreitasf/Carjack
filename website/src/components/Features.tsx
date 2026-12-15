@@ -57,7 +57,7 @@ export function Features() {
             <span className="text-gradient">run your shop</span>
           </h2>
           <p className="section-subtitle">
-            MechanicPro replaces messy spreadsheets and expensive cloud
+            Carjack replaces messy spreadsheets and expensive cloud
             subscriptions with a fast, reliable desktop application.
           </p>
         </div>
