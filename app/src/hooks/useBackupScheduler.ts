@@ -36,7 +36,7 @@ export function useBackupScheduler() {
         try {
           console.log(`Running scheduled backup via ${backupConfig.method}...`);
           if (backupConfig.method === "local" && backupConfig.localPath) {
-            const filename = `mechanicpro_backup_${format(now, "yyyy-MM-dd_HH-mm")}.db`;
+            const filename = `carjack_backup_${format(now, "yyyy-MM-dd_HH-mm")}.db`;
             await invoke("backup_local_db", {
               targetDir: backupConfig.localPath,
               filename,
