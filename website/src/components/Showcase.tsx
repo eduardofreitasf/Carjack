@@ -18,8 +18,8 @@ export function Showcase() {
         <div className="showcase-content animate-fade-up delay-1">
           <div className="mockup-container showcase-mockup">
             <img
-              src="/MechanicPro/service_order.jpeg"
-              alt="MechanicPro Service Order Details"
+              src="/Carjack/service_order.jpeg"
+              alt="Carjack Service Order Details"
             />
             <div className="mockup-overlay">
               <div className="overlay-text">

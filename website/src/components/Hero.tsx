@@ -28,7 +28,7 @@ export function Hero() {
 
           <div className="hero-actions">
             <a
-              href="https://github.com/eduardofreitasf/MechanicPro/releases"
+              href="https://github.com/eduardofreitasf/Carjack/releases"
               target="_blank"
               rel="noreferrer"
               className="btn btn-primary btn-lg"
@@ -37,7 +37,7 @@ export function Hero() {
               Download Free
             </a>
             <a
-              href="https://github.com/eduardofreitasf/MechanicPro"
+              href="https://github.com/eduardofreitasf/Carjack"
               target="_blank"
               rel="noreferrer"
               className="btn btn-secondary btn-lg"
@@ -61,8 +61,8 @@ export function Hero() {
         <div className="hero-image-wrapper animate-fade-up delay-2">
           <div className="mockup-container hero-mockup">
             <img
-              src="/MechanicPro/dashboard.jpeg"
-              alt="MechanicPro Dashboard Interface"
+              src="/Carjack/dashboard.jpeg"
+              alt="Carjack Dashboard Interface"
             />
           </div>
           {/* Decorative glow behind the image */}

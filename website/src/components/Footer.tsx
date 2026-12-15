@@ -26,14 +26,14 @@ export function Footer() {
             <h4>Resources</h4>
             <div className="footer-links">
               <a
-                href="https://github.com/eduardofreitasf/MechanicPro/tree/main/docs"
+                href="https://github.com/eduardofreitasf/Carjack/tree/main/docs"
                 target="_blank"
                 rel="noreferrer"
               >
                 <BookOpen size={16} /> User Manual
               </a>
               <a
-                href="https://github.com/eduardofreitasf/MechanicPro/tree/main/docs"
+                href="https://github.com/eduardofreitasf/Carjack/tree/main/docs"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -46,21 +46,21 @@ export function Footer() {
             <h4>Project</h4>
             <div className="footer-links">
               <a
-                href="https://github.com/eduardofreitasf/MechanicPro"
+                href="https://github.com/eduardofreitasf/Carjack"
                 target="_blank"
                 rel="noreferrer"
               >
                 <Github size={16} /> Source Code
               </a>
               <a
-                href="https://github.com/eduardofreitasf/MechanicPro/releases"
+                href="https://github.com/eduardofreitasf/Carjack/releases"
                 target="_blank"
                 rel="noreferrer"
               >
                 Releases
               </a>
               <a
-                href="https://github.com/eduardofreitasf/MechanicPro/issues"
+                href="https://github.com/eduardofreitasf/Carjack/issues"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -71,7 +71,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p>&copy; {year} MechanicPro. Open Source under the MIT License.</p>
+          <p>&copy; {year} Carjack. Open Source under the MIT License.</p>
         </div>
       </div>
     </footer>

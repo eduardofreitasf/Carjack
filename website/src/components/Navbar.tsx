@@ -20,7 +20,7 @@ export function Navbar() {
             Showcase
           </a>
           <a
-            href="https://github.com/eduardofreitasf/MechanicPro/tree/main/docs"
+            href="https://github.com/eduardofreitasf/Carjack/tree/main/docs"
             target="_blank"
             rel="noreferrer"
             className="nav-link"
@@ -30,7 +30,7 @@ export function Navbar() {
         </div>
 
         <a
-          href="https://github.com/eduardofreitasf/MechanicPro/releases"
+          href="https://github.com/eduardofreitasf/Carjack/releases"
           target="_blank"
           rel="noreferrer"
           className="btn btn-primary nav-cta"
