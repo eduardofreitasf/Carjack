@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0](https://github.com/eduardofreitasf/Carjack/compare/v1.3.0...v2.0.0) (2026-12-15)
+
+
+### Features
+
+* **website:** rebrand landing page to Carjack ([806f649](https://github.com/eduardofreitasf/Carjack/commit/806f6497dc4a532672505170b8fafc42e39a03c4))
+
+
+### Miscellaneous Chores
+
+* release 2.0.0 ([8870bfe](https://github.com/eduardofreitasf/Carjack/commit/8870bfeed1d93e235722a816302e7d178d95326c))
+
 ## [1.3.0](https://github.com/eduardofreitasf/MechanicPro/compare/v1.2.0...v1.3.0) (2026-08-14)
 
 
