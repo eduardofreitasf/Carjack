@@ -1,4 +1,4 @@
-# MechanicPro
+# Carjack
 
 A desktop management system for mechanic shops, built to streamline operations, manage clients, vehicles, and services effectively.
 
@@ -33,8 +33,8 @@ Before you begin, ensure you have the following installed:
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/eduardofreitasf/MechanicPro.git
-   cd MechanicPro
+   git clone https://github.com/eduardofreitasf/Carjack.git
+   cd Carjack
    ```
 
 2. **Install dependencies:**

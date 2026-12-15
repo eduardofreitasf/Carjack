@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// MechanicPro — Reset Script
+// Carjack — Reset Script
 // Clears all data from the database so seed.js can start fresh.
 // Usage:  npm run seed:reset
 // ─────────────────────────────────────────────────────────────────────────────
@@ -9,8 +9,8 @@ import os from "os";
 import fs from "fs";
 import { createRequire } from "module";
 
-const APP_IDENTIFIER = "com.asus.mechanicpro";
-const DB_NAME = "mechanicpro.db";
+const APP_IDENTIFIER = "com.eduardofreitasf.carjack";
+const DB_NAME = "carjack.db";
 
 function getDbPath() {
   const platform = process.platform;

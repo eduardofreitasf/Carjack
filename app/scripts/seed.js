@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// MechanicPro — Demo Data Seed Script
+// Carjack — Demo Data Seed Script
 // Usage:  npm run seed
 // Requires:  better-sqlite3   (installed automatically by the npm script)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -15,8 +15,8 @@ import { createRequire } from "module";
 //   macOS   : ~/Library/Application Support/<identifier>/<db-name>
 //   Linux   : ~/.local/share/<identifier>/<db-name>
 
-const APP_IDENTIFIER = "com.asus.mechanicpro";
-const DB_NAME = "mechanicpro.db";
+const APP_IDENTIFIER = "com.eduardofreitasf.carjack";
+const DB_NAME = "carjack.db";
 
 function getDbPath() {
   const platform = process.platform;
@@ -35,7 +35,7 @@ const dbPath = getDbPath();
 
 if (!fs.existsSync(dbPath)) {
   console.error(`\n❌  Database not found at:\n   ${dbPath}\n`);
-  console.error("   Launch MechanicPro at least once so the database is created, then run this script again.\n");
+  console.error("   Launch Carjack at least once so the database is created, then run this script again.\n");
   process.exit(1);
 }
 

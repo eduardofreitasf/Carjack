@@ -4,7 +4,7 @@ let dbInstance: Database | null = null;
 
 export async function getDb(): Promise<Database> {
   if (!dbInstance) {
-    dbInstance = await Database.load('sqlite:mechanicpro.db');
+    dbInstance = await Database.load('sqlite:carjack.db');
     await initDb(dbInstance);
   }
   return dbInstance;

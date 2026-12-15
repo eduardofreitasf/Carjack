@@ -1,13 +1,13 @@
 ---
 trigger: always_on
 glob: "**/*"
-description: Domain overview, rules, and core concepts for MechanicPro
+description: Domain overview, rules, and core concepts for Carjack
 ---
 
-# MechanicPro Domain Rules
+# Carjack Domain Rules
 
 ## 1. Domain Overview & Purpose
-- **Core Purpose**: MechanicPro is an offline-first desktop management application designed for mechanic and vehicle repair shops. It allows shop operators to manage clients, track vehicles, record service history, manage shop expenses, customize/print reports, and export/import data for backup purposes.
+- **Core Purpose**: Carjack is an offline-first desktop management application designed for mechanic and vehicle repair shops. It allows shop operators to manage clients, track vehicles, record service history, manage shop expenses, customize/print reports, and export/import data for backup purposes.
 
 ## 2. Key Domain Entities & Relationships
 - **Client**: Represents a vehicle owner. Must have a name and optional phone number. Client names must be unique among active (non-deleted) clients.

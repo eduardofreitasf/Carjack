@@ -1,5 +1,5 @@
 % =============================================================
-%  MechanicPro --- Technical Report
+%  Carjack --- Technical Report
 %  Template: Professional / Modern / Clean
 % =============================================================
 
@@ -83,7 +83,7 @@ left=3cm,  right=2.5cm
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{%
-	\small\color{TextGray}\textit{MechanicPro \textemdash{} Technical Report}%
+	\small\color{TextGray}\textit{Carjack \textemdash{} Technical Report}%
 }
 \fancyhead[R]{%
 	\small\color{TextGray}v1.0.0%
@@ -151,7 +151,7 @@ left=3cm,  right=2.5cm
 	linkcolor   = Blue,
 	urlcolor    = Blue,
 	citecolor   = Blue,
-	pdftitle    = {MechanicPro --- Technical Report},
+	pdftitle    = {Carjack --- Technical Report},
 	pdfauthor   = {Your Name},
 	pdfsubject  = {Technical Report},
 	pdfkeywords = {Tauri, React, TypeScript, SQLite, Desktop Application},
@@ -241,7 +241,7 @@ left=3cm,  right=2.5cm
 		\hspace{1.2cm}
 		\begin{minipage}{0.82\textwidth}
 			
-			{\color{Navy}\Huge\bfseries\scalebox{2.0}{MechanicPro}}
+			{\color{Navy}\Huge\bfseries\scalebox{2.0}{Carjack}}
 			
 			\vspace{0.3cm}
 			{\color{TextGray}\large Management System for a Mechanic Shop}
@@ -288,12 +288,12 @@ left=3cm,  right=2.5cm
 	\coverpage
 	
 	\abstractpage{%
-		This document is the technical report for \textbf{MechanicPro}, a desktop
+		This document is the technical report for \textbf{Carjack}, a desktop
 		application designed to manage the day-to-day operations of a mechanic shop.
 		The report describes the system architecture, the technology stack, the
 		database design, and the build and release process.
 		
-		MechanicPro is built with \term{Tauri v2} and \term{Rust} for the desktop
+		Carjack is built with \term{Tauri v2} and \term{Rust} for the desktop
 		shell, \term{React 19} and \term{TypeScript} for the user interface, and
 		\term{SQLite} for local data persistence. The application runs entirely
 		offline, with no server or cloud dependency.
@@ -316,7 +316,7 @@ left=3cm,  right=2.5cm
 	
 	\vspace{1cm}
 	\noindent\small\color{TextGray}
-	This document describes version 1.0.0 of MechanicPro.
+	This document describes version 1.0.0 of Carjack.
 	For changes to the application itself, refer to the project \texttt{CHANGELOG.md}.
 	
 	\newpage
@@ -338,7 +338,7 @@ left=3cm,  right=2.5cm
 	\chapter{Introduction}
 	
 	\section{Purpose}
-	This document is the technical reference for \textbf{MechanicPro} version 1.0.0.
+	This document is the technical reference for \textbf{Carjack} version 1.0.0.
 	Its purpose is to describe the internal design of the system in sufficient detail
 	that a developer can understand, maintain, or extend the application without
 	prior knowledge of the codebase.
@@ -350,7 +350,7 @@ left=3cm,  right=2.5cm
 	
 	\section{Scope}
 	This document applies exclusively to the \textbf{desktop application} component
-	of MechanicPro. The following topics are in scope:
+	of Carjack. The following topics are in scope:
 	
 	\begin{itemize}
 		\item Overall system architecture and the two-process model (WebView + Tauri shell).
@@ -368,7 +368,7 @@ left=3cm,  right=2.5cm
 	
 	\section{Intended Audience}
 	This document is intended for \textbf{developers} who need to work with the
-	MechanicPro codebase. The reader is assumed to have working knowledge of:
+	Carjack codebase. The reader is assumed to have working knowledge of:
 	
 	\begin{itemize}
 		\item TypeScript and the React component model.
@@ -405,7 +405,7 @@ left=3cm,  right=2.5cm
 	\chapter{System Overview}
 	
 	\section{Application Purpose}
-	\textbf{MechanicPro} is a desktop application designed to manage the
+	\textbf{Carjack} is a desktop application designed to manage the
 	day-to-day operations of a small mechanic shop. It provides a centralised,
 	offline system for recording and querying:
 
@@ -420,14 +420,14 @@ left=3cm,  right=2.5cm
 	trend charts, and supports \textbf{CSV import and export} to allow data migration
 	and backup. Service orders can be printed or downloaded as a \textbf{PDF invoice}.
 
-	MechanicPro runs entirely \textbf{offline}. It has no server, no cloud dependency,
+	Carjack runs entirely \textbf{offline}. It has no server, no cloud dependency,
 	and no network requirement at runtime. All data is stored locally in a single
 	SQLite database file on the user's machine.
 
 	\section{Technology Stack}
 
 	Table~\ref{tab:stack} lists the libraries and frameworks that make up the
-	MechanicPro technology stack.
+	Carjack technology stack.
 
 	\begin{table}[H]
 		\centering
@@ -446,7 +446,7 @@ left=3cm,  right=2.5cm
 			Icons             & lucide-react                     & Consistent UI icon set \\
 			\bottomrule
 		\end{tabularx}
-		\caption{MechanicPro technology stack}
+		\caption{Carjack technology stack}
 		\label{tab:stack}
 	\end{table}
 
@@ -463,7 +463,7 @@ left=3cm,  right=2.5cm
 	\end{itemize}
 
 	\subsection*{Hardware Requirements}
-	MechanicPro has no demanding hardware requirements. Any machine capable of running
+	Carjack has no demanding hardware requirements. Any machine capable of running
 	a modern web browser is sufficient. Approximate minimum specifications:
 
 	\begin{itemize}
@@ -485,7 +485,7 @@ left=3cm,  right=2.5cm
 
 	\section{High-Level Data Flow}
 
-	All data access in MechanicPro follows a strict, layered path from the UI
+	All data access in Carjack follows a strict, layered path from the UI
 	down to the SQLite database and back. Figure~\ref{fig:dataflow} illustrates
 	this flow at a high level.
 
@@ -517,7 +517,7 @@ left=3cm,  right=2.5cm
 		\label{fig:dataflow}
 	\end{figure}
 
-	\infobox{\textbf{Note:} There are no custom Rust commands in MechanicPro. All
+	\infobox{\textbf{Note:} There are no custom Rust commands in Carjack. All
 		database access is handled entirely from the TypeScript side using the
 		\term{Tauri SQL plugin's} JavaScript bindings. The Rust layer is used
 		solely for its native window, OS integration, and IPC capabilities.}
@@ -528,7 +528,7 @@ left=3cm,  right=2.5cm
 	\chapter{Architecture}
 
 	\section{Overview}
-	MechanicPro follows the \term{Tauri two-process model}. The application is
+	Carjack follows the \term{Tauri two-process model}. The application is
 	composed of two isolated processes that communicate exclusively through a
 	structured IPC bridge:
 
@@ -545,7 +545,7 @@ left=3cm,  right=2.5cm
 
 	The two processes cannot share memory. All data exchange between the frontend
 	and the Rust core is serialised to JSON and passed through Tauri's
-	\term{IPC bridge}. In MechanicPro, this bridge is used exclusively by the
+	\term{IPC bridge}. In Carjack, this bridge is used exclusively by the
 	\texttt{@tauri-apps/plugin-sql} library --- there are no hand-authored Tauri
 	commands or Rust source files in the project beyond the default Tauri scaffold.
 
@@ -652,7 +652,7 @@ left=3cm,  right=2.5cm
 	\section{Backend - Tauri and Rust}
 
 	\subsection{Tauri Commands}
-	MechanicPro does \textbf{not} define any custom Tauri commands. The default
+	Carjack does \textbf{not} define any custom Tauri commands. The default
 	Tauri scaffold generates a minimal \texttt{src-tauri/src/main.rs} that
 	registers the application and the required plugins. No additional
 	\texttt{\#[tauri::command]} functions have been authored.
@@ -677,7 +677,7 @@ left=3cm,  right=2.5cm
 	\section{IPC Communication}
 	\label{sec:ipc}
 	The \term{IPC bridge} in Tauri transmits messages as JSON over a local
-	channel between the WebView and the Rust process. In MechanicPro, IPC
+	channel between the WebView and the Rust process. In Carjack, IPC
 	calls are never made directly by application code. Instead, all IPC
 	is mediated through the service layer:
 
@@ -701,7 +701,7 @@ left=3cm,  right=2.5cm
 	The annotated repository layout is shown in Listing~\ref{lst:tree}.
 
 	\begin{lstlisting}[language=bash, caption={Repository structure}, label={lst:tree}]
-MechanicPro/
+Carjack/
 +--- app/                        # Vite + React + Tauri frontend project
 |   +--- src/
 |   |   +--- components/       # Reusable UI components
@@ -733,16 +733,16 @@ MechanicPro/
 	\chapter{Database}
 
 	\section{Overview}
-	MechanicPro uses \term{SQLite} as its sole data store. The database is a
+	Carjack uses \term{SQLite} as its sole data store. The database is a
 	single file named \texttt{mechanicpro.db}, managed by the
 	\texttt{tauri-plugin-sql} Rust plugin. The file is created automatically
 	on first launch and stored in the platform's standard application data
 	directory:
 
 	\begin{itemize}
-		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}MechanicPro\textbackslash{}mechanicpro.db}
-		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/MechanicPro/mechanicpro.db}
-		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/MechanicPro/mechanicpro.db}
+		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}Carjack\textbackslash{}mechanicpro.db}
+		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/Carjack/mechanicpro.db}
+		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/Carjack/mechanicpro.db}
 	\end{itemize}
 
 	The schema is initialised idempotently on every application start via
@@ -865,7 +865,7 @@ MechanicPro/
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=0.15\textwidth]{figures/er_diagram.png}
-		\caption{Entity-Relationship Diagram for the MechanicPro database}
+		\caption{Entity-Relationship Diagram for the Carjack database}
 		\label{fig:er}
 	\end{figure}
 
@@ -976,7 +976,7 @@ MechanicPro/
 
 	\section{Development Environment Setup}
 	The following prerequisites must be installed before working with the
-	MechanicPro source code:
+	Carjack source code:
 
 	\begin{itemize}
 		\item \textbf{Node.js} 18 or later with \texttt{npm}.
@@ -1064,7 +1064,7 @@ npm run tauri build
 			\toprule
 			\textbf{Key}              & \textbf{Value}              & \textbf{Purpose} \\
 			\midrule
-			\texttt{productName}      & \texttt{MechanicPro}        & Display name used in installers and window title \\
+			\texttt{productName}      & \texttt{Carjack}        & Display name used in installers and window title \\
 			\texttt{version}          & \texttt{1.0.0}              & Application version embedded in the installer and About dialog \\
 			\texttt{identifier}       & \texttt{com.asus.mechanicpro} & Reverse-domain bundle identifier; used by the OS for app data directories \\
 			\texttt{devUrl}           & \texttt{http://localhost:1420} & URL loaded by Tauri during \texttt{tauri dev} \\
@@ -1090,7 +1090,7 @@ npm run tauri build
 	% =============================================================
 	\chapter{Known Limitations}
 
-	This chapter documents the known technical limitations of MechanicPro v1.0.0.
+	This chapter documents the known technical limitations of Carjack v1.0.0.
 	These are not bugs; they are deliberate trade-offs made to keep the
 	application simple and maintainable for a single-user, single-machine context.
 
@@ -1164,7 +1164,7 @@ npm run tauri build
 		      Version 2 is used in this project.
 		\item[\term{TypeScript}]
 		      A statically typed superset of JavaScript that compiles to plain
-		      JavaScript. Used for the entire MechanicPro frontend.
+		      JavaScript. Used for the entire Carjack frontend.
 		\item[\term{WebView}]
 		      An embedded browser component that renders web content inside a
 		      native application window. Tauri uses the operating system's native

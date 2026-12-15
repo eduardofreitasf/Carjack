@@ -1,10 +1,10 @@
 ---
 trigger: always_on
 glob: "**/*"
-description: Coding guidelines, technical standards, and quality practices for MechanicPro
+description: Coding guidelines, technical standards, and quality practices for Carjack
 ---
 
-# MechanicPro Coding Rules
+# Carjack Coding Rules
 
 ## 1. Project Components & Boundaries
 - **App Directory (`app/`)**: Tauri v2 desktop application. Includes React 19 UI, Vite build config, Zustand state management, and Tauri Rust core.
