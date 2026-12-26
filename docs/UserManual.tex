@@ -72,7 +72,7 @@ left=3cm,  right=2.5cm
 	\small\color{TextGray}\textit{Carjack \textemdash{} User Manual}%
 }
 \fancyhead[R]{%
-	\small\color{TextGray}v1.0.0%
+	\small\color{TextGray}v2.0.0%
 }
 \fancyfoot[L]{%
 	\small\color{TextGray}User Manual%
@@ -215,7 +215,7 @@ left=3cm,  right=2.5cm
 	\vfill
 	\noindent\small\color{TextGray}
 	\textbf{Keywords:} Carjack, user manual, mechanic shop,
-	service orders, clients, vehicles, CSV, PDF.
+	service orders, drafts, expenses, clients, vehicles, settings, backups, CSV, PDF.
 	\clearpage
 }
 
@@ -291,7 +291,7 @@ left=3cm,  right=2.5cm
 					@{\hskip 2cm}
 					>{\color{TextGray}\small\bfseries}l
 					>{\small}l}
-				Author    & Eduardo Freitas Fernandes      & Version   & 1.0.0      \\
+				Author    & Eduardo Freitas Fernandes      & Version   & 2.0.0      \\
 				Date      & \monthyear     & Status    &
 				\textcolor{StatusGreen}{\bfseries Final}        \\
 				Document  & User Manual & Language  & English    \\
@@ -319,29 +319,35 @@ left=3cm,  right=2.5cm
 		
 		The manual is organised by workflow. Each chapter corresponds to a
 		distinct area of the application: managing clients and vehicles, handling
-		service orders, using the dashboard, and working with data import,
-		export, and PDF generation.
+		service orders and drafts, tracking shop expenses and profitability,
+		using the dashboard, customising PDF invoices, configuring automated
+		backups, and importing or exporting CSV data.
 		
 		No technical knowledge is required to follow this manual. For information
-		about the system architecture or database design, refer to the Technical
-		Report (TR-MECHPRO-001).
+		about the system architecture or database design, refer to the
+		\textbf{Carjack Technical Report}.
 	}
 	
 	% -- Revision History -----------------------------------------
 	\chapter*{Revision History}
 
-	This section outlines the revision history of the document.
+	{\small\color{TextGray}%
+	\noindent This section outlines the revision history of the document.
 
-	\begin{table}[H]
-		\centering
-		\begin{tabularx}{\textwidth}{c l X l}
-			\toprule
-			\textbf{Version} & \textbf{Date} & \textbf{Description} & \textbf{Author} \\
-			\midrule
-			1.0.0 & June 2026 & Initial document created           & Eduardo Freitas Fernandes \\
-			\bottomrule
-		\end{tabularx}
-	\end{table}
+	\vspace{0.5cm}
+	\noindent \begin{tabularx}{\textwidth}{c l X l}
+		\toprule
+		\textbf{Version} & \textbf{Date} & \textbf{Description} & \textbf{Author} \\
+		\midrule
+		1.0.0 & June 2026     & Initial document created & Eduardo Freitas Fernandes \\
+		2.0.0 & December 2026 & Updated for Carjack v2.0.0: legacy upgrade guide, drafts, expenses, PDF customisation, automated backups, and refreshed screenshots & Eduardo Freitas Fernandes \\
+		\bottomrule
+	\end{tabularx}
+
+	\vspace{1cm}
+	\noindent This document describes version 2.0.0 of Carjack.
+	For changes to the application itself, refer to the project \texttt{CHANGELOG.md}.%
+	}
 	
 	\newpage
 	
@@ -362,25 +368,26 @@ left=3cm,  right=2.5cm
 	\chapter{Introduction}
 	
 	\section{About This Manual}
-	This manual is designed to guide you through the installation, setup, and daily use of Carjack. It provides step-by-step instructions for managing your shop's core operations, including clients, vehicles, and service orders.
+	This manual is designed to guide you through the installation, setup, and daily use of \textbf{Carjack v2.0.0}. It provides step-by-step instructions for managing your shop's core operations, including clients, vehicles, service orders, drafts, shop expenses, PDF invoice customisation, and automated backups.
 	
-	The document is structured sequentially, starting from basic installation and interface navigation, progressing to core workflows like creating service orders, and finishing with data management tasks such as CSV exports and PDF generation. 
+	The document is structured sequentially, starting from installation and interface navigation, progressing through core daily workflows (clients, vehicles, service orders, and expenses), and finishing with dashboard insights, settings, backups, CSV data management, and troubleshooting.
 	
-	This manual is intended for end-users: shop owners, managers, and mechanics. It covers the practical application of the software. It does \emph{not} cover technical architecture, database design, or developer setup.
+	This manual is intended for end-users: shop owners, managers, and mechanics. It covers the practical operation of the software. It does \emph{not} cover technical architecture, database internals, or developer setup.
 	
 	\section{About Carjack}
-	Carjack is a fast, secure, and easy-to-use desktop application specifically designed for mechanic shops. It replaces paper records and complicated spreadsheets with a streamlined digital system.
+	Carjack is a fast, offline-first desktop application specifically designed for independent mechanic shops. It replaces paper records and scattered spreadsheets with a streamlined local management system.
 	
-	With Carjack, you can:
+	With Carjack v2.0.0, you can:
 	\begin{itemize}
-		\item Register clients and their vehicles.
-		\item Track service orders, including parts, labor, and mileage.
-		\item Monitor your shop's performance via an interactive dashboard.
-		\item Print or download professional PDF invoices for your customers.
-		\item Back up your data at any time via CSV export.
+		\item Register clients and their vehicles, with instant profile and service-history overlays.
+		\item Create and track service orders --- including drafts, parts, labour hours, mileage, and per-item PDF price visibility.
+		\item Record shop expenses and analyse annual and monthly revenue vs.\ expenses and net profit.
+		\item Monitor shop performance via an interactive dashboard.
+		\item Customise your shop's PDF invoice layout, colours, branding, and logo with a live A4 preview.
+		\item Protect your data with automated scheduled local or email database backups and CSV import/export.
 	\end{itemize}
 	
-	\notebox{Carjack runs entirely offline. All your data is stored securely on your local computer, ensuring complete privacy and fast access without requiring an internet connection.}
+	\notebox{Carjack is offline-first. All operational data is stored locally on your computer with no account or cloud subscription required. An internet connection is only needed if you choose to enable optional automated email backups.}
 	
 	\section{Conventions Used in This Manual}
 	
@@ -434,7 +441,7 @@ left=3cm,  right=2.5cm
 	\subsection{Windows}
 	
 	\begin{steps}
-		\item Download the \texttt{Carjack\_1.0.0\_x64.msi} installer.
+		\item Download the \texttt{Carjack\_2.0.0\_x64.msi} (or NSIS \texttt{.exe}) installer.
 		\item Double-click the installer file.
 		\item Follow the on-screen instructions.
 		\item Launch \ui{Carjack} from the Start Menu or the desktop shortcut.
@@ -447,7 +454,7 @@ left=3cm,  right=2.5cm
 	\subsection{macOS}
 	
 	\begin{steps}
-		\item Download the \texttt{Carjack\_1.0.0\_x64.dmg} file.
+		\item Download the \texttt{Carjack\_2.0.0\_x64.dmg} (or Apple Silicon \texttt{aarch64.dmg}) file.
 		\item Open the \texttt{.dmg} and drag \ui{Carjack} to your
 		\ui{Applications} folder.
 		\item On first launch, right-click the app and select \ui{Open}.
@@ -457,17 +464,17 @@ left=3cm,  right=2.5cm
 	
 	\begin{steps}
 		\item Download the \texttt{.deb} or \texttt{.AppImage} package.
-		\item Install with \texttt{sudo dpkg -i Carjack\_1.0.0\_amd64.deb}
+		\item Install with \texttt{sudo dpkg -i Carjack\_2.0.0\_amd64.deb}
 		or make the AppImage executable and run it directly.
 	\end{steps}
 	
-	\section{First Launch}
-	When you open Carjack for the very first time, the application will automatically set up your secure, local database file. This process is instant and requires no configuration on your part.
-	
-	Because the database is new, your \ui{Dashboard} will be empty, showing zero clients, vehicles, and service orders. You are now ready to begin adding your shop's data.
-	
-	\notebox{Carjack stores all data locally on your machine. No account or
-		internet connection is required.}
+	\section{First Launch and Upgrading from v1.x}
+	When you open Carjack for the first time on a fresh machine, the application automatically creates your local SQLite database (\texttt{carjack.db}) with zero manual configuration. Your \ui{Dashboard} will start empty until you register your first clients, vehicles, or expenses, or import existing CSV spreadsheets.
+
+	\subsection{Automatic Migration from MechanicPro (v1.x)}
+	If you are upgrading from an earlier v1.x installation (previously named \emph{MechanicPro}), Carjack automatically detects your existing database (\texttt{mechanicpro.db}) on first launch and copies it into the new Carjack data folder (\texttt{carjack.db}). All existing clients, vehicles, service orders, expenses, and settings are preserved automatically without requiring manual export or import.
+
+	\notebox{The original v1.x database file is left untouched as a safety copy. Migration only runs once, when no \texttt{carjack.db} file exists yet.}
 	
 	% =============================================================
 	%  CHAPTER 3 --- INTERFACE OVERVIEW
@@ -475,34 +482,35 @@ left=3cm,  right=2.5cm
 	\chapter{Interface Overview}
 	
 	\section{Main Window}
-	The Carjack window is divided into two primary areas: the \textbf{Sidebar} on the left, which contains the main navigation menu, and the \textbf{Main Content Area} on the right, which displays the currently selected view (see Figure~\ref{fig:main_content}).
+	The Carjack window is divided into two primary areas: the collapsible \textbf{Sidebar} on the left, which contains the main navigation menu, and the \textbf{Main Content Area} on the right, which displays the currently selected view (see Figure~\ref{fig:main_content}).
 	
     \begin{figure}[H]
 		\centering
-		\includegraphics[width=0.9\textwidth]{figures/sidebar_main_content.png}
-		\caption{Main Page}
+		\includegraphics[width=0.92\textwidth]{figures/sidebar_main_content.png}
+		\caption{Carjack v2.0.0 main window showing the sidebar and Dashboard}
 		\label{fig:main_content}
 	\end{figure}
 	
-	\section{Navigation}
-	You can move between different sections of the application using the links in the left sidebar. Your current search filters and sorting preferences are remembered as you navigate between pages.
+	\section{Navigation and Collapsible Sidebar}
+	You can move between sections using the links in the left sidebar. Active search filters and sorting preferences are remembered while navigating between pages. To gain extra horizontal workspace on smaller screens, click the collapse icon next to the sidebar header to shrink the menu to icon-only mode; click the wrench icon at the top to expand it again.
 	
-	The main sections are:
+	The main navigation sections are:
 	\begin{itemize}
-		\item \ui{Dashboard}: Summary statistics and shop performance charts.
-		\item \ui{Clients}: Manage the vehicle owners in your system.
-		\item \ui{Vehicles}: Manage the cars registered to your clients.
-		\item \ui{Service Orders}: Create, edit, and track repair and maintenance jobs.
-		\item \ui{Import / Export}: Backup and migrate your data using CSV files.
+		\item \ui{Início} (Dashboard): Summary KPIs, quick-create actions, top lists, and performance charts.
+		\item \ui{Clientes} (Clients): Manage vehicle owners and inspect their profile and service history.
+		\item \ui{Veículos} (Vehicles): Manage registered vehicles and view per-vehicle service history.
+		\item \ui{Serviços} (Service Orders): Manage finalised repair orders and editable drafts.
+		\item \ui{Despesas} (Expenses): Record shop expenses and view annual and monthly profit/loss analytics.
+		\item \ui{Definições} (Settings): Customise PDF invoice templates, configure automated backups, and import/export CSV files.
 	\end{itemize}
 	
-	\section{Dashboard}
-	When you launch the application, you will land on the Dashboard. This screen provides a high-level overview of your shop's operations, showing the total number of clients, active vehicles, and the status of recent service orders (see Figure~\ref{fig:dashboard_page}).
+	\section{Dashboard Quick Actions}
+	When you launch Carjack, you land on the Dashboard (see Figure~\ref{fig:dashboard_page}). In addition to displaying shop KPIs and charts, the header includes three quick-action buttons --- \ui{Registar Cliente}, \ui{Registar Veículo}, and \ui{Registar Serviço} --- so you can start common workflows immediately without leaving the home screen.
 	
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=0.9\textwidth]{figures/dashboard.png}
-		\caption{Dashboard Page}
+		\includegraphics[width=0.92\textwidth]{figures/dashboard.png}
+		\caption{Full Dashboard overview with KPIs, charts, frequent lists, and recent services}
 		\label{fig:dashboard_page}
 	\end{figure}
 	
@@ -545,12 +553,12 @@ left=3cm,  right=2.5cm
 	
 	\dangerbox{Deleting a client does not permanently erase them from the database, but it hides them from all active lists. You can re-use their name for a new client later.}
 	
-	You can also view the history of a client, as shown in Figure~\ref{fig:client_history}.
+	Clicking any client row opens the \ui{Perfil do Cliente} (Client Profile) overlay, displaying all vehicles registered to that owner and a clickable list of their historical service orders (see Figure~\ref{fig:client_history}).
 	
     \begin{figure}[H]
 		\centering
-		\includegraphics[width=0.9\textwidth]{figures/historico_cliente.png}
-		\caption{Client history overlay}
+		\includegraphics[width=0.92\textwidth]{figures/historico_cliente.png}
+		\caption{Client Profile overlay showing registered vehicles and service history}
 		\label{fig:client_history}
 	\end{figure}
     
@@ -572,17 +580,17 @@ left=3cm,  right=2.5cm
 	\section{Adding a Vehicle}
 	
 	\begin{steps}
-		\item Navigate to the \ui{Vehicles} section.
-		\item Click \ui{New Vehicle}.
+		\item Navigate to the \ui{Vehicles} (\ui{Veículos}) section.
+		\item Click \ui{Registar Veículo}.
 		\item Fill in the required fields:
 		\begin{itemize}
-			\item \ui{Licence Plate}: unique identifier for the vehicle (required).
-			\item \ui{Make}: manufacturer name.
-			\item \ui{Model}: vehicle model.
-			\item \ui{Year}: year of manufacture.
-			\item \ui{Owner}: select the associated client.
+			\item \ui{Matrícula} (Licence Plate): unique identifier for the vehicle (required; automatically normalised to uppercase).
+			\item \ui{Marca} (Make): manufacturer name (required).
+			\item \ui{Modelo} (Model): vehicle model (required).
+			\item \ui{Ano} (Year): year of manufacture (optional).
+			\item \ui{Cliente} (Owner): select the associated active client (required).
 		\end{itemize}
-		\item Click \ui{Save}.
+		\item Click \ui{Guardar Veículo}.
 	\end{steps}
 	
 	\section{Editing or Deleting a Vehicle}
@@ -590,193 +598,333 @@ left=3cm,  right=2.5cm
 	\begin{steps}
 		\item Locate the vehicle in the list using the search bar.
 		\item Click the \ui{Edit} icon next to its plate.
-		\item Update the fields as needed, and click \ui{Save}.
+		\item Update the fields as needed, and click \ui{Guardar Alterações}.
 		\item To remove the vehicle, click the \ui{Delete} button.
 	\end{steps}
 	
 	\dangerbox{Deleting a vehicle hides it from active lists, but its historical service records are preserved for auditing purposes.}
 	
-	You can review the historical records for any vehicle (see Figure~\ref{fig:vehicles_history}).
+	Clicking any vehicle row opens the \ui{Perfil do Veículo} (Vehicle Profile) overlay, displaying the vehicle's details, owner, and clickable chronological service history (see Figure~\ref{fig:vehicles_history}).
 
     \begin{figure}[H]
 		\centering
-		\includegraphics[width=0.9\textwidth]{figures/historico_veiculo.png}
-		\caption{Vehicle history overlay}
+		\includegraphics[width=0.92\textwidth]{figures/historico_veiculo.png}
+		\caption{Vehicle Profile overlay showing vehicle details and service history}
 		\label{fig:vehicles_history}
 	\end{figure}
     
 	% =============================================================
 	%  CHAPTER 6 --- SERVICE ORDERS
 	% =============================================================
-	\chapter{Service Orders}
+	\chapter{Service Orders and Drafts}
 	
 	\section{Overview}
-	A Service Order is the core document in Carjack. It records a specific job performed on a vehicle. It includes the vehicle's mileage, itemized operations (parts or tasks), total labor hours, your hourly rate, and the final calculated price.
+	A Service Order is the core operational document in Carjack. It records a repair or maintenance visit for a vehicle, including date, odometer mileage, itemised parts or operations, labour hours, hourly rate, observations, and the invariant total price.
+
+	In Carjack v2.0.0, service orders can be saved either as \textbf{Finalised Orders} (\ui{Serviços}) or as editable \textbf{Drafts} (\ui{Rascunhos}) for work in progress or estimates awaiting customer confirmation.
 	
 	\section{Creating a Service Order}
 	
 	\begin{steps}
-		\item Navigate to \ui{Service Orders}.
-		\item Click \ui{New Order}.
-		\item Select the \ui{Client} and their associated \ui{Vehicle}.
-		\item Record the current \ui{Mileage} of the vehicle.
-		\item Add any general notes in the \ui{Observations} field.
-		\item Add individual \ui{Operations} (such as parts or specific tasks), giving each a description and a price.
-		\item Enter the total labor \ui{Hours} and your \ui{Hourly Rate}. The total price will calculate automatically based on the operations and labor.
-		\item Click \ui{Save}.
+		\item Navigate to \ui{Serviços} in the sidebar and click \ui{Registar Serviço} (or use the \ui{Registar Serviço} quick-action button on the Dashboard).
+		\item Select the \ui{Cliente} and then their associated \ui{Veículo}.
+		\begin{itemize}
+			\item \textbf{Inline creation:} If the customer or car is new, click \ui{+ Criar Novo} next to either dropdown to register the client or vehicle immediately without leaving the form. The newly created record is selected automatically.
+			\item \textbf{Quick history check:} Once a vehicle is selected, click \ui{Ver Histórico} next to the vehicle selector to review past visits and mileage in a slide-in overlay.
+		\end{itemize}
+		\item Verify the \ui{Data} (date) and enter the current \ui{Quilometragem (km)}.
+		\item Enter \ui{Mão de Obra} (labour hours) and \ui{Preço Hora} (hourly rate). Check \ui{Esconder} beside Labour if you want to hide the labour line on the customer PDF while still including it in the final total.
+		\item Fill in \ui{Operações e Peças} with each task or part description and its price. Click \ui{Adicionar Linha} if you need more than ten rows. Check \ui{Ocultar} on any line item whose individual price should be hidden in the PDF.
+		\item Optionally record notes in \ui{Observações}. The \ui{Resumo da Ordem} panel calculates the total live.
+		\item Click \ui{Finalizar Ordem} to save a finalised service order, or click \ui{Guardar Rascunho} to save it as an editable draft.
 	\end{steps}
 	
-	Figure~\ref{fig:create_service_order} illustrates the creation of a new service order.
+	Figure~\ref{fig:create_service_order} illustrates the Service Order form with inline creation links, PDF visibility checkboxes, and draft/finalise actions.
 	
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=0.9\textwidth]{figures/criar_servico.png}
-		\caption{Creating a new Service Order}
+		\includegraphics[width=0.92\textwidth]{figures/criar_servico.png}
+		\caption{Service Order creation and draft editing form}
 		\label{fig:create_service_order}
 	\end{figure}
 	
-	\section{Sorting Service Orders}
-	By default, service orders are listed chronologically. You can click the column headers in the Service Orders table to change the sorting (for example, sorting by Date in descending order to see the newest jobs first, or by Total Price to see the most expensive jobs).
-	
-	\section{Viewing Service History}
-	To see a history of all past service orders, you can view the main Service Orders list. Alternatively, viewing a specific Vehicle's profile will show a timeline of all service orders associated with that specific car (see Figure~\ref{fig:service_history}).
-	
+	\section{Working with Drafts}
+	Drafts allow you to start documenting a job while a vehicle is still in the shop or waiting on parts without affecting your financial totals.
+	\begin{itemize}
+		\item On the \ui{Serviços} page, switch between the \ui{Serviços} (finalised) and \ui{Rascunhos} (drafts) tabs (see Figures~\ref{fig:service_history} and~\ref{fig:drafts_tab}).
+		\item Clicking a draft opens its details view with an amber banner offering quick \ui{Editar} and \ui{Finalizar} buttons.
+		\item While saved as a draft, the order can be edited freely and is \textbf{excluded from Dashboard KPIs and revenue charts}.
+		\item Once you click \ui{Finalizar Ordem}, the record moves to the \ui{Serviços} tab and is included in Dashboard statistics.
+	\end{itemize}
+
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=0.9\textwidth]{figures/ver_historico.png}
-		\caption{Service History View}
+		\includegraphics[width=0.92\textwidth]{figures/ver_historico.png}
+		\caption{Finalised Service Orders listing with search, sort, and Drafts tab}
 		\label{fig:service_history}
 	\end{figure}
-	
-	\section{Downloading Service Details}
-	Once a service order is finalized, you can generate a professional PDF invoice to print or email to your customer. Simply open the service order details and click the \ui{Download PDF} button. See Chapter 8 for more information on PDF generation.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{figures/rascunhos.png}
+		\caption{Draft Service Orders (\ui{Rascunhos}) tab}
+		\label{fig:drafts_tab}
+	\end{figure}
+
+	\section{Service Order Details, PDF Visibility, and Printing}
+	Clicking any row in the Service Orders list opens the \ui{Ordem de Serviço} details view (see Figure~\ref{fig:service_details}). From this screen you can:
+	\begin{itemize}
+		\item Review client contact details, vehicle mileage, itemised operations, labour breakdown, and observations.
+		\item Toggle \ui{Esconder Mão de Obra} or individual operation \ui{Esconder} checkboxes live --- changes persist immediately and apply to the printed or downloaded PDF without altering the order's stored total price.
+		\item Click \ui{Imprimir PDF} to open the system print dialog using your customised PDF template, or click \ui{Download PDF} to save an A4 PDF file named \texttt{\{plate\}\_\{date\}.pdf}.
+	\end{itemize}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{figures/detalhes_servico.png}
+		\caption{Service Order Details page with live PDF visibility toggles and print/export actions}
+		\label{fig:service_details}
+	\end{figure}
+
+	% =============================================================
+	%  CHAPTER 7 --- EXPENSES
+	% =============================================================
+	\chapter{Tracking Shop Expenses}
+
+	\section{Overview}
+	The \ui{Despesas} (Expenses) module tracks your workshop's operating costs --- such as rent, utilities, oil drums, stock parts, tools, and accounting fees --- and compares them against your service revenue. The page is organised into three tabs: \ui{Lista} (Expense Ledger), \ui{Análise} (Annual Analytics), and \ui{Mensal} (Monthly Breakdown).
+
+	\section{Recording and Filtering Expenses (\ui{Lista})}
+	To record a new shop expense:
+	\begin{steps}
+		\item Navigate to \ui{Despesas} in the sidebar and click \ui{Nova Despesa}.
+		\item Select the \ui{Data} (date, required) using the calendar picker and enter the \ui{Custo} (cost, required).
+		\item Optionally provide a \ui{Descrição} (description) and \ui{N\textordmasculine{} Recibo} (receipt/invoice reference).
+		\item Click \ui{Guardar}.
+	\end{steps}
+
+	In the \ui{Lista} tab (see Figure~\ref{fig:expenses_list}), you can search by description or receipt number, sort by \ui{Data} or \ui{Custo} (ascending or descending), and click \ui{Filtros} to reveal advanced date-range (\ui{Período}) and cost-range (\ui{Custo}) filters. Click the delete button on any row to soft-delete an entry after confirmation.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{figures/despesas_lista.png}
+		\caption{Expenses list tab with expanded date-range and cost-range filters}
+		\label{fig:expenses_list}
+	\end{figure}
+
+	\section{Annual Revenue vs.\ Expenses (\ui{Análise})}
+	The \ui{Análise} tab (see Figure~\ref{fig:expenses_analytics}) provides a full-year financial overview controlled by the year selector at the top right:
+	\begin{itemize}
+		\item \textbf{KPI Cards}: Annual total expenses (with entry count), annual service revenue, average monthly expenses, and annual net result (\ui{Lucro} or \ui{Prejuízo}).
+		\item \textbf{Receita vs Despesas}: A 12-month grouped bar chart comparing monthly revenue against monthly expenses.
+		\item \textbf{Resultado Líquido Mensal}: A line chart plotting monthly net profit/loss relative to the break-even reference line.
+	\end{itemize}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{figures/despesas_analise.png}
+		\caption{Expenses annual analytics view showing KPIs, Revenue vs.\ Expenses, and Monthly Net Result}
+		\label{fig:expenses_analytics}
+	\end{figure}
+
+	\section{Monthly Breakdown (\ui{Mensal})}
+	The \ui{Mensal} tab (see Figure~\ref{fig:expenses_monthly}) focuses on a single calendar month selected with the month picker:
+	\begin{itemize}
+		\item Displays monthly KPIs (Total Expenses, Total Revenue, Net Result, and Expense Count).
+		\item Highlights the \ui{Maior Despesa do Mês} (largest single expense of the month) in an orange callout card.
+		\item Plots a day-by-day \ui{Receita vs Despesas por Dia} bar chart and lists all expenses recorded during that month.
+	\end{itemize}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{figures/despesas_mensal.png}
+		\caption{Monthly expenses view with top-expense highlight and daily revenue vs.\ expenses chart}
+		\label{fig:expenses_monthly}
+	\end{figure}
 	
 	% =============================================================
-	%  CHAPTER 7 --- DASHBOARD
+	%  CHAPTER 8 --- DASHBOARD
 	% =============================================================
 	\chapter{Dashboard}
 	
 	\section{Overview}
-	The Dashboard provides an immediate snapshot of your shop's health and workload. It is designed to be a quick reference point rather than a detailed management screen (see Figure~\ref{fig:dashboard_overview}).
-	
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=0.9\textwidth]{figures/sidebar_main_content.png}
-		\caption{Dashboard Overview}
-		\label{fig:dashboard_overview}
-	\end{figure}
+	The Dashboard (\ui{Início}) provides an immediate operational snapshot of your workshop (see Figure~\ref{fig:dashboard_page} in Chapter~3). All counts, rankings, and revenue figures on the Dashboard are calculated exclusively from \textbf{finalised} service orders --- saved drafts are excluded until finalised.
 	
 	\section{Statistics and Top Lists}
-	At the top of the dashboard, you will see key performance indicators:
+	At the top of the dashboard, three key performance indicators summarise your active database:
 	\begin{itemize}
-		\item \ui{Serviços} (Total Services): The total number of service orders recorded.
-		\item \ui{Clientes} (Total Clients): The number of active clients.
-		\item \ui{Veículos} (Total Vehicles): The number of active vehicles.
+		\item \ui{Serviços}: Total number of finalised service orders recorded.
+		\item \ui{Clientes}: Total number of active clients.
+		\item \ui{Veículos}: Total number of active vehicles.
 	\end{itemize}
 	
-	Below the key metrics, you will find quick-reference lists for your \ui{Frequent Clients} and \ui{Frequent Vehicles}, ranking those with the most recorded services, as well as a list of \ui{Recent Services} for quick access.
+	Below the charts, quick-reference tables rank your top five \ui{Clientes Frequentes} (most serviced clients) and \ui{Veículos Frequentes} (most serviced cars), alongside the five most recent \ui{Serviços Recentes} for one-click access.
 	
 	\section{Charts}
-	The dashboard also includes interactive charts to visualize your shop's trends:
+	The Dashboard includes two interactive charts:
 	\begin{itemize}
-		\item \ui{Revenue by Month}: An area chart showing the total value of services performed each month.
-		\item \ui{Services by Brand}: A bar chart showing the breakdown of vehicles serviced by their manufacturer.
+		\item \ui{Receita por Mês}: An area chart showing total finalised service revenue across the last six months.
+		\item \ui{Serviços por Marca}: A horizontal bar chart showing the top five vehicle brands serviced in your shop.
 	\end{itemize}
-	You can hover over the data points in these charts to see exact numbers.
+	Hover over any point or bar to inspect exact figures.
 	
 	% =============================================================
-	%  CHAPTER 8 --- DATA MANAGEMENT
+	%  CHAPTER 9 --- SETTINGS, PDF CUSTOMISATION & DATA MANAGEMENT
 	% =============================================================
-	\chapter{Data Management}
+	\chapter{Settings, PDF Customisation, and Data Management}
+
+	All application customisation, automated backup scheduling, and CSV import/export tools are consolidated under \ui{Definições} (Settings) in the left sidebar across two tabs: \ui{PDF} and \ui{Backup}.
+
+	\section{Customising PDF Templates (\ui{Definições > PDF})}
+	The \ui{PDF} tab provides a split-screen editor with configuration controls on the left and a real-time zoomable A4 \ui{Pré-Visualização} (Live Preview, 35\%--150\%) on the right (see Figure~\ref{fig:settings_pdf}).
+
+	\begin{itemize}
+		\item \textbf{Informação da Oficina (Shop Branding)}: Configure shop name, slogan/tagline, tax ID (\ui{NIF}), phone number, street address, and upload a custom logo image (\ui{Carregar Imagem} + \ui{Exibir Logótipo}).
+		\item \textbf{Paleta de Cores e Temas}: Apply one of six preset colour themes (\ui{Azul}, \ui{Azul Escuro}, \ui{Verde}, \ui{Vermelho}, \ui{Corporativo}, \ui{Monocromático}) or pick custom primary and highlight background colours.
+		\item \textbf{Estrutura e Visibilidade}: Choose from seven distinct A4 invoice layouts (\ui{Original}, \ui{Corporativo}, \ui{Fatura}, \ui{Padrão}, \ui{Banner Superior}, \ui{Minimalista}, \ui{Coluna Lateral}), adjust table density (\ui{Compacta}, \ui{Normal}, \ui{Espaçosa}), toggle 11 individual document elements (order number, shop address/phone/NIF, client phone, mileage, itemised prices, labour breakdown/details, footer), and customise the footer warranty note.
+	\end{itemize}
+
+	Click \ui{Guardar} to save your settings to the local database, or click \ui{Repor} to restore the default PDF template.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{figures/definicoes_pdf.png}
+		\caption{Settings PDF tab showing template customisation controls and live A4 preview}
+		\label{fig:settings_pdf}
+	\end{figure}
+
+	\section{Automated Database Backups (\ui{Definições > Backup})}
+	Carjack v2.0.0 includes a built-in automated backup scheduler that checks on launch and every hour while the application is running (see Figure~\ref{fig:settings_backup}).
+
+	\begin{steps}
+		\item Navigate to \ui{Definições} and select the \ui{Backup} tab.
+		\item Check \ui{Ativar Backups Automáticos}.
+		\item Choose a \ui{Frequência}: \ui{Diário} (daily), \ui{Semanal} (weekly), or \ui{Mensal} (monthly).
+		\item Select a \ui{Método de Backup}:
+		\begin{itemize}
+			\item \textbf{Pasta Local (Local Folder)}: Click \ui{Selecionar} to choose a destination folder (such as an external drive or synced cloud folder). Carjack copies \texttt{carjack.db} as \texttt{carjack\_backup\_YYYY-MM-DD\_HH-mm.db}.
+			\item \textbf{Email (SMTP)}: Enter your SMTP host (e.g., \texttt{smtp.gmail.com}), port (typically \texttt{587}), sender email, App Password, and recipient email. Carjack sends \texttt{carjack\_backup.db} as an email attachment.
+		\end{itemize}
+		\item Click \ui{Guardar} in the top-right header to activate the schedule.
+	\end{steps}
+
+	\notebox{When using Gmail or Outlook for email backups, generate a dedicated \textbf{App Password} in your email provider's security settings rather than entering your main account password.}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{figures/definicoes_backup.png}
+		\caption{Settings Backup tab showing automated backup configuration and CSV import/export tools}
+		\label{fig:settings_backup}
+	\end{figure}
 	
 	\section{Exporting Data to CSV}
-	Carjack allows you to export your data (Clients, Vehicles, and Service Orders) at any time to standard CSV files, which can be opened in Excel or Google Sheets.
+	Scroll to the \ui{Exportar Dados} section under \ui{Definições > Backup} to export any of the four entities (\ui{Clientes}, \ui{Veículos}, \ui{Serviços}, or \ui{Despesas}) as UTF-8 CSV files ready for Microsoft Excel or Google Sheets.
 	
 	\begin{steps}
-		\item Navigate to the \ui{Import / Export} section in the sidebar.
-		\item Under the Export tab, select the type of data you wish to export.
-		\item Click \ui{Export CSV}.
-		\item Choose a location on your computer to save the file.
+		\item Open \ui{Definições} and select the \ui{Backup} tab.
+		\item Under \ui{Exportar Dados}, click \ui{Exportar} on the desired card (\ui{Clientes}, \ui{Veículos}, \ui{Serviços}, or \ui{Despesas}).
+		\item Save the generated \texttt{.csv} file to your chosen folder.
 	\end{steps}
 	
 	\section{Importing Data from CSV}
-	You can bulk-import clients and vehicles from existing spreadsheets to save time during initial setup.
+	Under \ui{Importar Dados} in \ui{Definições > Backup}, you can bulk-import Clients, Vehicles, Service Orders, and Expenses from comma-separated UTF-8 CSV files.
 	
-	\warnbox{Importing a CSV file will add records to the existing data.
-		It does not replace or delete current records.}
+	\warnbox{Importing a CSV file appends new records to existing data; duplicate clients or vehicles are skipped rather than overwritten. Relational CSV files must be imported in order: \textbf{Clients} first, then \textbf{Vehicles}, then \textbf{Services}. \textbf{Expenses} can be imported in any order.}
 	
-	\subsection{Required CSV Format}
-	
-	The import file must use UTF-8 encoding. The columns must exactly match the system's requirements:
-	
-	\subsubsection*{Clients CSV}
-	
-	The expected structure for the clients CSV file is detailed in Table~\ref{tab:csv_clients}.
+	\subsection{Required CSV Formats}
+	The first row of each CSV file must contain the exact Portuguese column headers listed below (case-insensitive).
 
 	\begin{table}[H]
 		\centering
-		\caption{Required CSV Format: Clients}
+		\caption{CSV Import Columns: Clients (\texttt{clientes\_*.csv})}
 		\label{tab:csv_clients}
 		\begin{tabularx}{\textwidth}{l l X}
 			\toprule
-			\textbf{Column} & \textbf{Required} & \textbf{Notes} \\
+			\textbf{Header} & \textbf{Required} & \textbf{Notes} \\
 			\midrule
-			name   & Yes & Full name of the client \\
-			phone  & No  & Contact number \\
+			\texttt{Nome}     & Yes & Full name of the client (must be unique among active clients) \\
+			\texttt{Telefone} & No  & Contact phone number \\
 			\bottomrule
 		\end{tabularx}
 	\end{table}
-	
-	\vspace{10pt}
-	\subsubsection*{Vehicles CSV}
-	
-	The expected structure for the vehicles CSV file is detailed in Table~\ref{tab:csv_vehicles}.
 
 	\begin{table}[H]
 		\centering
-		\caption{Required CSV Format: Vehicles}
+		\caption{CSV Import Columns: Vehicles (\texttt{veiculos\_*.csv})}
 		\label{tab:csv_vehicles}
 		\begin{tabularx}{\textwidth}{l l X}
 			\toprule
-			\textbf{Column} & \textbf{Required} & \textbf{Notes} \\
+			\textbf{Header} & \textbf{Required} & \textbf{Notes} \\
 			\midrule
-			plate  & Yes & Unique Licence Plate \\
-			brand  & Yes & Manufacturer (Make) \\
-			model  & Yes & Vehicle model \\
-			year   & No  & Manufacturing year \\
+			\texttt{Matrícula} & Yes & Unique licence plate (normalised to uppercase) \\
+			\texttt{Cliente}   & Yes & Must exactly match an existing active client's \texttt{Nome} \\
+			\texttt{Marca}     & No  & Manufacturer (defaults to \emph{Desconhecido} if omitted) \\
+			\texttt{Modelo}    & No  & Vehicle model (defaults to \emph{Desconhecido} if omitted) \\
+			\texttt{Ano}       & No  & Year of manufacture \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+
+	\begin{table}[H]
+		\centering
+		\caption{CSV Import Columns: Service Orders (\texttt{servicos\_*.csv})}
+		\label{tab:csv_services}
+		\begin{tabularx}{\textwidth}{l l X}
+			\toprule
+			\textbf{Header} & \textbf{Required} & \textbf{Notes} \\
+			\midrule
+			\texttt{Matrícula}        & Yes & Must match an existing active vehicle's licence plate \\
+			\texttt{Quilometragem}    & No  & Odometer reading in km (defaults to \texttt{0}) \\
+			\texttt{Horas}            & No  & Labour hours worked \\
+			\texttt{Preço/Hora}       & No  & Hourly labour rate \\
+			\texttt{Operações: Preço} & No  & Pipe-separated \texttt{description: price} entries (e.g., \texttt{Óleo: 45.00 | Filtro: 15.00}) \\
+			\texttt{Observações}      & No  & Free-text service notes \\
+			\texttt{Data}             & No  & Date formatted as \texttt{DD-MM-YYYY} or \texttt{DD/MM/YYYY} \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+
+	\begin{table}[H]
+		\centering
+		\caption{CSV Import Columns: Expenses (\texttt{despesas\_*.csv})}
+		\label{tab:csv_expenses}
+		\begin{tabularx}{\textwidth}{l l X}
+			\toprule
+			\textbf{Header} & \textbf{Required} & \textbf{Notes} \\
+			\midrule
+			\texttt{Data}                 & Yes & Expense date (\texttt{YYYY-MM-DD}, \texttt{DD-MM-YYYY}, or \texttt{DD/MM/YYYY}) \\
+			\texttt{Custo}                & Yes & Non-negative amount (dot or comma decimal separator accepted) \\
+			\texttt{Descrição}            & No  & Optional expenditure description \\
+			\texttt{N\textordmasculine{} Recibo} & No  & Optional receipt or invoice number \\
 			\bottomrule
 		\end{tabularx}
 	\end{table}
 	
 	\begin{steps}
-		\item Navigate to the \ui{Import / Export} section.
-		\item Select the type of data you are importing.
-		\item Click \ui{Choose File} and select your CSV file.
-		\item Review the preview to ensure the columns align correctly.
-		\item Click \ui{Import}.
+		\item Navigate to \ui{Definições > Backup} and locate \ui{Importar Dados}.
+		\item Click \ui{Selecionar Ficheiro} on the card matching your CSV type.
+		\item Choose the \texttt{.csv} file from your computer; Carjack processes the rows automatically and displays the count of imported and skipped records.
 	\end{steps}
 	
-	\dangerbox{Records created by import cannot be automatically undone.
-		Make an export backup before importing new data.}
+	\dangerbox{Records created by CSV import cannot be automatically undone. Ensure you have a recent database backup before importing large files.}
 	
-	\section{Generating PDF Documents}
-	Carjack includes a built-in PDF generator for creating professional invoices and service summaries.
+	\section{Generating and Printing PDF Documents}
+	Carjack uses the template configured in \ui{Definições > PDF} whenever you print or export a service order.
 	
 	\begin{steps}
-		\item Open a finalized service order from the \ui{Service Orders} list.
-		\item Review the total cost, mileage, and itemized lists to ensure accuracy.
-		\item Click the \ui{Download PDF} button.
-		\item The PDF will be saved to your computer, ready to be printed or emailed to the client.
+		\item Open a service order from the \ui{Serviços} list.
+		\item Verify totals, mileage, and per-item / labour PDF visibility checkboxes.
+		\item Click \ui{Imprimir PDF} to print directly, or \ui{Download PDF} to save \texttt{\{plate\}\_\{date\}.pdf} to your computer.
 	\end{steps}
 	
 	% =============================================================
-	%  CHAPTER 9 --- TROUBLESHOOTING
+	%  CHAPTER 10 --- TROUBLESHOOTING
 	% =============================================================
 	\chapter{Troubleshooting}
 	
 	\section{Common Issues}
 	
-	Table~\ref{tab:common_issues} lists some common issues and their solutions.
+	Table~\ref{tab:common_issues} lists common issues and their solutions.
 
 	\begin{table}[H]
 		\centering
@@ -790,31 +938,35 @@ left=3cm,  right=2.5cm
 			& Check that WebView2 is installed (Windows only).
 			Try reinstalling the application. \\
 			\addlinespace
-			CSV import fails
-			& Verify the file is UTF-8 encoded and that all required
-			columns are present with the correct header names. \\
+			CSV import fails or skips rows
+			& Verify the file is comma-separated UTF-8, uses the exact Portuguese column headers from Chapter~9, and that Clients are imported before Vehicles and Vehicles before Services. \\
 			\addlinespace
-			Data appears missing after reinstall
-			& The database is stored separately from the application.
-			See Section~\ref{sec:dataLocation} for the file location. \\
+			Service order missing from Dashboard
+			& Check whether the order is saved under the \ui{Rascunhos} (Drafts) tab. Drafts are excluded from Dashboard statistics until finalised. \\
+			\addlinespace
+			Email backup fails to send
+			& Confirm your SMTP host, port (usually \texttt{587}), internet connection, and that you are using a provider-issued App Password rather than your regular login password. \\
+			\addlinespace
+			v1.x data missing after upgrade
+			& Automatic migration only runs when \texttt{carjack.db} does not exist yet. Verify your legacy file in the \texttt{com.asus.mechanicpro} folder (see Section~\ref{sec:dataLocation}). \\
 			\addlinespace
 			PDF does not download
-			& Check that you have write permission to the chosen folder. \\
+			& Check that you have write permission to the chosen downloads folder. \\
 			\bottomrule
 		\end{tabularx}
 	\end{table}
 	
 	\section{Data File Location}
 	\label{sec:dataLocation}
-	If you need to manually back up your database file, or if you are moving Carjack to a new computer, you can find the SQLite database file at the following standard locations depending on your operating system:
+	If you need to inspect or manually copy your database file, or move Carjack to a new computer, the SQLite database (\texttt{carjack.db}) is stored in your operating system's standard application data directory:
 	
 	\begin{itemize}
-		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}Carjack\textbackslash{}mechanicpro.db}
-		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/Carjack/mechanicpro.db}
-		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/Carjack/mechanicpro.db}
+		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}com.eduardofreitasf.carjack\textbackslash{}carjack.db}
+		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/com.eduardofreitasf.carjack/carjack.db}
+		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/com.eduardofreitasf.carjack/carjack.db}
 	\end{itemize}
 	
-	\notebox{You can back up your data by simply copying this \texttt{mechanicpro.db} file to a safe location (such as a USB drive or cloud folder) while the application is closed.}
+	\notebox{Always close Carjack before copying or replacing \texttt{carjack.db} manually. For regular protection, enable automated backups in \ui{Definições > Backup}.}
 	
 	% =============================================================
 	%  APPENDICES
@@ -833,13 +985,15 @@ left=3cm,  right=2.5cm
 			\toprule
 			\textbf{Term} & \textbf{Definition} \\
 			\midrule
-			Client        & A person or entity whose vehicle is serviced. \\
-			Vehicle       & A car or other vehicle registered under a client. \\
-			Service Order & A record of a service performed or requested. \\
-			CSV           & Comma-Separated Values. A plain text file format
-			for tabular data. \\
-			PDF           & Portable Document Format. A fixed-layout document
-			format used for service records. \\
+			Client           & A person or entity whose vehicle is serviced. \\
+			Vehicle          & A car or other vehicle registered under a client by its uppercase licence plate. \\
+			Service Order    & A finalised record of a repair or maintenance service performed on a vehicle. \\
+			Draft (\ui{Rascunho}) & An editable, unfinalised service order excluded from Dashboard totals until finalised. \\
+			Expense (\ui{Despesa}) & A recorded operating cost of the shop used in financial analytics. \\
+			Automated Backup & A scheduled copy of \texttt{carjack.db} saved automatically to a local folder or sent via SMTP email. \\
+			PDF Template     & Your customisable invoice design (branding, colours, layout style, and visibility rules) configured in \ui{Definições > PDF}. \\
+			CSV              & Comma-Separated Values --- a plain-text spreadsheet format for bulk import and export. \\
+			PDF              & Portable Document Format --- a fixed A4 layout used for printing or sharing service invoices. \\
 			\bottomrule
 		\end{tabularx}
 	\end{table}
