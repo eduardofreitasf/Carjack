@@ -7,6 +7,7 @@ export function useBackupScheduler() {
   const {
     backupConfig,
     hasSmtpPassword,
+    keychainError,
     updateBackupConfig,
     loadSettings,
     isLoading,
@@ -51,7 +52,9 @@ export function useBackupScheduler() {
         } else if (
           backupConfig.method === "email" &&
           backupConfig.emailHost &&
-          hasSmtpPassword
+          backupConfig.emailUser &&
+          hasSmtpPassword &&
+          !keychainError
         ) {
           await invoke("send_email_backup", {
             host: backupConfig.emailHost,
@@ -70,5 +73,5 @@ export function useBackupScheduler() {
     const interval = setInterval(checkAndRunBackup, 1000 * 60 * 60);
 
     return () => clearInterval(interval);
-  }, [backupConfig, hasSmtpPassword, isLoading, updateBackupConfig]);
+  }, [backupConfig, hasSmtpPassword, keychainError, isLoading, updateBackupConfig]);
 }

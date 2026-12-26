@@ -1,9 +1,7 @@
-use crate::DB_FILENAME;
 use rusqlite::{params, Connection, TransactionBehavior};
 use serde::Deserialize;
 use std::path::Path;
 use std::time::Duration;
-use tauri::Manager;
 
 const SQLITE_BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -190,11 +188,7 @@ pub fn create_service_order_tx(
     app: tauri::AppHandle,
     payload: ServiceOrderPayload,
 ) -> Result<i64, String> {
-    let db_path = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("Failed to resolve app data directory: {}", e))?
-        .join(DB_FILENAME);
+    let db_path = crate::resolve_db_path(&app)?;
     let mut conn = open_rw_connection(&db_path)?;
     create_service_order_inner(&mut conn, &payload)
 }
@@ -205,11 +199,7 @@ pub fn update_service_order_tx(
     id: i64,
     payload: ServiceOrderPayload,
 ) -> Result<(), String> {
-    let db_path = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("Failed to resolve app data directory: {}", e))?
-        .join(DB_FILENAME);
+    let db_path = crate::resolve_db_path(&app)?;
     let mut conn = open_rw_connection(&db_path)?;
     update_service_order_inner(&mut conn, id, &payload)
 }
