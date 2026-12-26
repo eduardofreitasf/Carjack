@@ -10,6 +10,13 @@ export async function getDb(): Promise<Database> {
   return dbInstance;
 }
 
+export async function closeDb(): Promise<void> {
+  if (!dbInstance) return;
+  const instance = dbInstance;
+  dbInstance = null;
+  await instance.close();
+}
+
 export function resetDbInstanceForTest(): void {
   dbInstance = null;
 }

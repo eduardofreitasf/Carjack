@@ -61,6 +61,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             backup::backup_local_db,
             backup::send_email_backup,
+            backup::inspect_backup_db,
+            backup::restore_local_db,
             secrets::save_smtp_password,
             secrets::has_smtp_password,
             secrets::clear_smtp_password,

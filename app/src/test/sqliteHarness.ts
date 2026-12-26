@@ -19,10 +19,28 @@ interface ServiceOrderTxPayload {
   isDraft: boolean;
 }
 
+export interface MockBackupEntry {
+  invalidError?: string;
+  restoreError?: string;
+  inspection?: {
+    fileName: string;
+    fileSizeBytes: number;
+    clientsCount: number;
+    vehiclesCount: number;
+    servicesCount: number;
+    expensesCount: number;
+  };
+  sqlSeed?: string;
+  safetyBackupPath?: string | null;
+}
+
 export class InMemoryTauriBackend {
   public readonly db: DatabaseSync;
   public readonly keychain = new Map<string, string>();
   public keychainUnavailable = false;
+  public closeCount = 0;
+  public readonly dialogQueue: (string | null)[] = [];
+  public readonly backupSnapshots = new Map<string, MockBackupEntry>();
 
   constructor() {
     this.db = new DatabaseSync(":memory:");
@@ -179,9 +197,57 @@ export class InMemoryTauriBackend {
     return null;
   }
 
+  private handleBackupRestore(cmd: string, args: Record<string, unknown>): unknown {
+    const sourcePath = String(args.sourcePath ?? "");
+    const entry = this.backupSnapshots.get(sourcePath);
+    if (!entry) {
+      throw new Error("Selected backup file cannot be accessed.");
+    }
+    if (entry.invalidError) {
+      throw new Error(entry.invalidError);
+    }
+
+    if (cmd === "inspect_backup_db") {
+      return entry.inspection;
+    }
+
+    if (entry.restoreError) {
+      throw new Error(entry.restoreError);
+    }
+    this.db.exec(`
+      PRAGMA foreign_keys = OFF;
+      DELETE FROM service_operations;
+      DELETE FROM service_orders;
+      DELETE FROM vehicles;
+      DELETE FROM clients;
+      DELETE FROM expenses;
+      DELETE FROM settings;
+      PRAGMA foreign_keys = ON;
+    `);
+    if (entry.sqlSeed) {
+      this.db.exec(entry.sqlSeed);
+    }
+    return {
+      safetyBackupPath:
+        entry.safetyBackupPath !== undefined
+          ? entry.safetyBackupPath
+          : "/mock/pre_restore_backups/carjack_pre_restore.db",
+    };
+  }
+
   async invoke(cmd: string, args: Record<string, unknown> = {}): Promise<unknown> {
     if (cmd === "plugin:sql|load") {
       return String(args.db ?? "sqlite:carjack.db");
+    }
+    if (cmd === "plugin:sql|close") {
+      this.closeCount += 1;
+      return true;
+    }
+    if (cmd === "plugin:dialog|open") {
+      return this.dialogQueue.length > 0 ? this.dialogQueue.shift() : null;
+    }
+    if (cmd === "inspect_backup_db" || cmd === "restore_local_db") {
+      return this.handleBackupRestore(cmd, args);
     }
     if (cmd === "plugin:sql|select") {
       const query = String(args.query ?? "");
