@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { ServiceOrder } from "../db";
 import { useSettingsStore } from "../store/useSettingsStore";
 import { PdfTemplateConfig, DEFAULT_PDF_CONFIG } from "../types/config";
+import { validateLogoDataUrl, sanitizeHexColor } from "../utils/security";
 
 interface PrintTemplateProps {
   order: ServiceOrder;
@@ -29,9 +30,10 @@ export const PrintTemplate = forwardRef<HTMLDivElement, PrintTemplateProps>(
         : "12px 6px";
 
     const layout = config.layoutStyle || "standard";
-    const primaryColor = config.primaryColor || "#6366f1";
-    const textColor = config.textColor || "#1a1a1a";
-    const headerBgColor = config.headerBgColor || "#f0f4ff";
+    const primaryColor = sanitizeHexColor(config.primaryColor, "#6366f1");
+    const textColor = sanitizeHexColor(config.textColor, "#1a1a1a");
+    const headerBgColor = sanitizeHexColor(config.headerBgColor, "#f0f4ff");
+    const safeLogoUrl = validateLogoDataUrl(config.logoUrl);
 
     // Helper for rendering Workshop Info Line
     const renderShopContactInfo = () => {
@@ -252,8 +254,8 @@ export const PrintTemplate = forwardRef<HTMLDivElement, PrintTemplateProps>(
           {/* Header */}
           <div className="invoice-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: "20px" }}>
             <div style={{ textAlign: "left" }}>
-              {config.showLogo && config.logoUrl && (
-                <img src={config.logoUrl} alt="Logo" style={{ maxHeight: "50px", marginBottom: "8px" }} />
+              {config.showLogo && safeLogoUrl && (
+                <img src={safeLogoUrl} alt="Logo" style={{ maxHeight: "50px", marginBottom: "8px" }} />
               )}
               <h1 style={{ color: primaryColor, margin: 0, fontSize: "2.5rem" }}>
                 {config.companyName || "OFICINA"}
@@ -405,8 +407,8 @@ export const PrintTemplate = forwardRef<HTMLDivElement, PrintTemplateProps>(
             {/* Row 1: Workshop & Document Header Grid */}
             <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", borderBottom: "1px solid #000000" }}>
               <div style={{ padding: "12px 16px", borderRight: "1px solid #000000" }}>
-                {config.showLogo && config.logoUrl && (
-                  <img src={config.logoUrl} alt="Logo" style={{ maxHeight: "40px", marginBottom: "8px" }} />
+                {config.showLogo && safeLogoUrl && (
+                  <img src={safeLogoUrl} alt="Logo" style={{ maxHeight: "40px", marginBottom: "8px" }} />
                 )}
                 <div style={{ fontSize: "1.2rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.5px" }}>
                   {config.companyName || "OFICINA"}
@@ -707,9 +709,9 @@ export const PrintTemplate = forwardRef<HTMLDivElement, PrintTemplateProps>(
               }}
             >
               <div>
-                {config.showLogo && config.logoUrl && (
+                {config.showLogo && safeLogoUrl && (
                   <img
-                    src={config.logoUrl}
+                    src={safeLogoUrl}
                     alt="Logo"
                     style={{ maxHeight: "60px", maxWidth: "160px", objectFit: "contain", marginBottom: "16px" }}
                   />
@@ -827,9 +829,9 @@ export const PrintTemplate = forwardRef<HTMLDivElement, PrintTemplateProps>(
               >
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                    {config.showLogo && config.logoUrl && (
+                    {config.showLogo && safeLogoUrl && (
                       <img
-                        src={config.logoUrl}
+                        src={safeLogoUrl}
                         alt="Logo"
                         style={{ maxHeight: "50px", maxWidth: "120px", objectFit: "contain" }}
                       />
@@ -862,9 +864,9 @@ export const PrintTemplate = forwardRef<HTMLDivElement, PrintTemplateProps>(
               >
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                    {config.showLogo && config.logoUrl && (
+                    {config.showLogo && safeLogoUrl && (
                       <img
-                        src={config.logoUrl}
+                        src={safeLogoUrl}
                         alt="Logo"
                         style={{ maxHeight: "55px", maxWidth: "140px", objectFit: "contain" }}
                       />

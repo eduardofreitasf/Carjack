@@ -1,4 +1,5 @@
 import { getDb, Expense } from "../db";
+import { assertExpenseSortColumn, assertSortOrder, escapeLikePattern } from "../utils/security";
 
 export interface MonthAnalytics {
   totalExpenses: number;
@@ -44,8 +45,8 @@ export const expenseService = {
     const params: any[] = [];
 
     if (search.trim()) {
-      query += " AND (description LIKE ? OR receipt_no LIKE ?)";
-      const s = `%${search.trim()}%`;
+      query += " AND (description LIKE ? ESCAPE '\\' OR receipt_no LIKE ? ESCAPE '\\')";
+      const s = `%${escapeLikePattern(search.trim())}%`;
       params.push(s, s);
     }
     if (dateFrom) {
@@ -65,8 +66,9 @@ export const expenseService = {
       params.push(costMax);
     }
 
-    const col = sortBy === "cost" ? "cost" : "date";
-    query += ` ORDER BY ${col} ${sortOrder}`;
+    const col = assertExpenseSortColumn(sortBy);
+    const safeOrder = assertSortOrder(sortOrder);
+    query += ` ORDER BY ${col} ${safeOrder}`;
 
     return await db.select<Expense[]>(query, params);
   },

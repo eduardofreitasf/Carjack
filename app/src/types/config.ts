@@ -125,7 +125,6 @@ export interface BackupConfig {
   emailHost: string;
   emailPort: number;
   emailUser: string;
-  emailPass: string;
   emailTo: string;
   lastBackupDate: string | null;
 }
@@ -138,7 +137,6 @@ export const DEFAULT_BACKUP_CONFIG: BackupConfig = {
   emailHost: "",
   emailPort: 587,
   emailUser: "",
-  emailPass: "",
   emailTo: "",
   lastBackupDate: null,
 };

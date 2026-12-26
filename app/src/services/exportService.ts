@@ -2,6 +2,7 @@ import { clientService } from "./clientService";
 import { vehicleService } from "./vehicleService";
 import { serviceOrderService } from "./serviceOrderService";
 import { expenseService } from "./expenseService";
+import { escapeOperationText, sanitizeCsvCell } from "../utils/security";
 
 function downloadCsv(filename: string, csvContent: string) {
   const BOM = "\uFEFF"; // UTF-8 BOM for Excel compatibility
@@ -15,9 +16,8 @@ function downloadCsv(filename: string, csvContent: string) {
 }
 
 function escapeCsv(value: string | number | null | undefined): string {
-  if (value === null || value === undefined) return "";
-  const str = String(value);
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  const str = sanitizeCsvCell(value);
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -66,7 +66,9 @@ export const exportService = {
     const rows: string[] = [];
     for (const o of orders) {
       const operations = await serviceOrderService.getOperations(o.id);
-      const opsDetail = operations.map(op => `${op.description}: ${op.price.toFixed(2)}`).join(" | ");
+      const opsDetail = operations
+        .map((op) => `${escapeOperationText(op.description)}: ${op.price.toFixed(2)}`)
+        .join(" | ");
 
       rows.push([
         escapeCsv(o.id),

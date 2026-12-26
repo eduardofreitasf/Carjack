@@ -320,6 +320,7 @@ export function CreateServiceOrderPage() {
                       <input 
                         className="form-input" 
                         style={{ border: 'none', background: 'transparent', padding: '8px', width: '100%', outline: 'none' }}
+                        maxLength={200}
                         placeholder="Descrição da operação..." 
                         value={op.description}
                         onChange={(e) => handleOperationChange(index, 'description', e.target.value)}
@@ -359,7 +360,8 @@ export function CreateServiceOrderPage() {
               <textarea 
                 className="form-input" 
                 style={{ width: '100%', minHeight: '120px' }}
-                rows={5} 
+                rows={5}
+                maxLength={2000}
                 placeholder="Notas adicionais sobre este serviço..."
                 value={observations}
                 onChange={(e) => setObservations(e.target.value)}
