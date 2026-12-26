@@ -132,6 +132,7 @@ function AddExpenseModal({ isOpen, onClose, onSuccess }: AddExpenseModalProps) {
             <input
               type="text"
               className="form-input"
+              maxLength={200}
               placeholder="Ex: Compra de óleo, ferramenta..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -143,6 +144,7 @@ function AddExpenseModal({ isOpen, onClose, onSuccess }: AddExpenseModalProps) {
             <input
               type="text"
               className="form-input"
+              maxLength={64}
               placeholder="Ex: FAT-2024-001"
               value={receiptNo}
               onChange={(e) => setReceiptNo(e.target.value)}

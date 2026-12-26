@@ -70,6 +70,7 @@ export function ClientModal({ isOpen, onClose, onSuccess, client }: ClientModalP
               type="text"
               className="form-input"
               required
+              maxLength={120}
               placeholder="Nome completo"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -81,6 +82,7 @@ export function ClientModal({ isOpen, onClose, onSuccess, client }: ClientModalP
             <input
               type="text"
               className="form-input"
+              maxLength={32}
               placeholder="Ex: 912 345 678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}

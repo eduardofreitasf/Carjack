@@ -1,4 +1,5 @@
 import { getDb, Vehicle } from "../db";
+import { escapeLikePattern } from "../utils/security";
 
 export const vehicleService = {
   async getVehicles(search: string = ""): Promise<Vehicle[]> {
@@ -9,10 +10,10 @@ export const vehicleService = {
       JOIN clients c ON v.client_id = c.id
       WHERE v.deleted_at IS NULL
     `;
-    let params: any[] = [];
+    const params: string[] = [];
     if (search.trim() !== "") {
-      query += " AND (v.plate LIKE ? OR v.brand LIKE ? OR v.model LIKE ? OR c.name LIKE ?)";
-      const searchParam = `%${search.trim()}%`;
+      query += " AND (v.plate LIKE ? ESCAPE '\\' OR v.brand LIKE ? ESCAPE '\\' OR v.model LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\')";
+      const searchParam = `%${escapeLikePattern(search.trim())}%`;
       params.push(searchParam, searchParam, searchParam, searchParam);
     }
     query += " ORDER BY v.id DESC";

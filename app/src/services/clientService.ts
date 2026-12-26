@@ -1,14 +1,15 @@
 import { getDb, Client } from "../db";
+import { escapeLikePattern } from "../utils/security";
 
 export const clientService = {
   async getClients(search: string = ""): Promise<Client[]> {
     const db = await getDb();
     let query = "SELECT * FROM clients WHERE deleted_at IS NULL";
-    const params: any[] = [];
+    const params: string[] = [];
 
     if (search) {
-      query += " AND name LIKE ?";
-      params.push(`%${search}%`);
+      query += " AND name LIKE ? ESCAPE '\\'";
+      params.push(`%${escapeLikePattern(search)}%`);
     }
 
     query += " ORDER BY name";

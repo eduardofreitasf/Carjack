@@ -15,6 +15,63 @@ const SAFE_LOGO_DATA_URL_RE =
 const PLAIN_NUMBER_RE = /^[+-]?\d+(?:[.,]\d+)?$/;
 const INTERNATIONAL_PHONE_RE = /^\+\d[\d\s()-]{5,}$/;
 const FORMULA_TRIGGER_CHARS = new Set(["=", "+", "-", "@", "\t", "\r"]);
+const HEX_COLOR_6_RE = /^#[0-9a-fA-F]{6}$/;
+const HEX_COLOR_3_RE = /^#[0-9a-fA-F]{3}$/;
+
+export function sanitizeHexColor(
+  value: string | undefined,
+  fallback: string
+): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  if (HEX_COLOR_6_RE.test(trimmed)) return trimmed;
+  if (HEX_COLOR_3_RE.test(trimmed)) {
+    const [, r, g, b] = trimmed;
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return fallback;
+}
+
+export function escapeLikePattern(term: string): string {
+  return term.replace(/[\\%_]/g, "\\$&");
+}
+
+export function sanitizeFilenameSegment(
+  value: string | undefined,
+  fallback: string
+): string {
+  if (!value) return fallback;
+  const cleaned = value
+    .trim()
+    .replace(/[^A-Za-z0-9_-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48);
+  return cleaned || fallback;
+}
+
+export function escapeOperationText(text: string): string {
+  return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+}
+
+export function splitEscapedOperations(raw: string): string[] {
+  const parts: string[] = [];
+  let cur = "";
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "\\" && (raw[i + 1] === "|" || raw[i + 1] === "\\")) {
+      cur += raw[i + 1];
+      i++;
+    } else if (ch === "|") {
+      parts.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  parts.push(cur);
+  return parts;
+}
 
 export function assertSortOrder(order: string): "ASC" | "DESC" {
   if (order === "ASC" || order === "DESC") {

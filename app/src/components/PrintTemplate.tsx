@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import { ServiceOrder } from "../db";
 import { useSettingsStore } from "../store/useSettingsStore";
 import { PdfTemplateConfig, DEFAULT_PDF_CONFIG } from "../types/config";
-import { validateLogoDataUrl } from "../utils/security";
+import { validateLogoDataUrl, sanitizeHexColor } from "../utils/security";
 
 interface PrintTemplateProps {
   order: ServiceOrder;
@@ -30,9 +30,9 @@ export const PrintTemplate = forwardRef<HTMLDivElement, PrintTemplateProps>(
         : "12px 6px";
 
     const layout = config.layoutStyle || "standard";
-    const primaryColor = config.primaryColor || "#6366f1";
-    const textColor = config.textColor || "#1a1a1a";
-    const headerBgColor = config.headerBgColor || "#f0f4ff";
+    const primaryColor = sanitizeHexColor(config.primaryColor, "#6366f1");
+    const textColor = sanitizeHexColor(config.textColor, "#1a1a1a");
+    const headerBgColor = sanitizeHexColor(config.headerBgColor, "#f0f4ff");
     const safeLogoUrl = validateLogoDataUrl(config.logoUrl);
 
     // Helper for rendering Workshop Info Line

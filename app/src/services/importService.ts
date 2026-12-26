@@ -2,7 +2,11 @@ import { getDb, ServiceOperation } from "../db";
 import { clientService } from "./clientService";
 import { vehicleService } from "./vehicleService";
 import { serviceOrderService } from "./serviceOrderService";
-import { parseCsvContent, unsanitizeCsvCell } from "../utils/security";
+import {
+  parseCsvContent,
+  splitEscapedOperations,
+  unsanitizeCsvCell,
+} from "../utils/security";
 
 function cleanCell(raw: string | undefined): string {
   return unsanitizeCsvCell((raw ?? "").trim());
@@ -153,7 +157,7 @@ export const importService = {
         const operations: ServiceOperation[] = [];
         const rawOps = opsIdx !== -1 ? cleanCell(row[opsIdx]) : "";
         if (rawOps) {
-          rawOps.split("|").forEach((part) => {
+          splitEscapedOperations(rawOps).forEach((part) => {
             const lastColon = part.lastIndexOf(":");
             if (lastColon !== -1) {
               const desc = part.substring(0, lastColon).trim();

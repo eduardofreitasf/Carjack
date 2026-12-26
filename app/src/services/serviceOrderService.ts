@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getDb, ServiceOrder, ServiceOperation } from "../db";
-import { assertSortOrder } from "../utils/security";
+import { assertSortOrder, escapeLikePattern } from "../utils/security";
 
 export const serviceOrderService = {
   async getServiceOrders(search: string = "", sortOrder: "ASC" | "DESC" = "DESC", isDraft: boolean = false): Promise<ServiceOrder[]> {
@@ -15,8 +15,8 @@ export const serviceOrderService = {
     `;
     const params: (string | number)[] = [isDraft ? 1 : 0];
     if (search.trim() !== "") {
-      query += " AND (v.plate LIKE ? OR c.name LIKE ? OR so.observations LIKE ?)";
-      const searchParam = `%${search.trim()}%`;
+      query += " AND (v.plate LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR so.observations LIKE ? ESCAPE '\\')";
+      const searchParam = `%${escapeLikePattern(search.trim())}%`;
       params.push(searchParam, searchParam, searchParam);
     }
     query += ` ORDER BY so.created_at ${safeSortOrder}`;
