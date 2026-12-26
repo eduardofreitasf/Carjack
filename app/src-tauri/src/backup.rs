@@ -1,16 +1,30 @@
-use crate::{secrets, DB_FILENAME};
+use crate::secrets;
 use lettre::message::{header::ContentType, Attachment, MultiPart};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{Message, SmtpTransport, Transport};
-use rusqlite::{backup::Backup, Connection, OpenFlags};
-use std::fs;
+use rusqlite::{
+    backup::{Backup, StepResult},
+    Connection, OpenFlags,
+};
+use std::fs::{self, OpenOptions};
 use std::path::{Component, Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::Manager;
 
 const MAX_FILENAME_LEN: usize = 128;
 const SQLITE_BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+const BACKUP_DEADLINE: Duration = Duration::from_secs(15);
+const BACKUP_STEP_PAUSE: Duration = Duration::from_millis(25);
 const SMTP_TIMEOUT: Duration = Duration::from_secs(15);
+
+struct TempFileGuard(PathBuf);
+
+impl Drop for TempFileGuard {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
 
 pub fn validate_backup_filename(filename: &str) -> Result<String, String> {
     if filename.is_empty() || filename.len() > MAX_FILENAME_LEN {
@@ -44,7 +58,11 @@ pub fn validate_target_dir(target_dir: &str) -> Result<PathBuf, String> {
     Ok(canonical)
 }
 
-pub fn create_online_sqlite_backup(src_db: &Path, dst_db: &Path) -> Result<(), String> {
+pub fn create_online_sqlite_backup_with_deadline(
+    src_db: &Path,
+    dst_db: &Path,
+    deadline: Duration,
+) -> Result<(), String> {
     if !src_db.exists() {
         return Err("Active database file does not exist.".to_string());
     }
@@ -58,9 +76,64 @@ pub fn create_online_sqlite_backup(src_db: &Path, dst_db: &Path) -> Result<(), S
         .map_err(|e| format!("Failed to open backup destination: {}", e))?;
     let backup =
         Backup::new(&src, &mut dst).map_err(|e| format!("Failed to initialize backup: {}", e))?;
-    backup
-        .run_to_completion(100, Duration::from_millis(20), None)
-        .map_err(|e| format!("SQLite online backup failed: {}", e))
+
+    let expires_at = Instant::now() + deadline;
+    loop {
+        match backup
+            .step(100)
+            .map_err(|e| format!("SQLite online backup failed: {}", e))?
+        {
+            StepResult::Done => return Ok(()),
+            StepResult::More | StepResult::Busy | StepResult::Locked => {
+                if Instant::now() >= expires_at {
+                    return Err(
+                        "SQLite online backup timed out waiting for database lock.".to_string()
+                    );
+                }
+                thread::sleep(BACKUP_STEP_PAUSE);
+            }
+            _ => return Err("Unexpected SQLite backup step result.".to_string()),
+        }
+    }
+}
+
+pub fn create_online_sqlite_backup(src_db: &Path, dst_db: &Path) -> Result<(), String> {
+    create_online_sqlite_backup_with_deadline(src_db, dst_db, BACKUP_DEADLINE)
+}
+
+fn ensure_private_dir(dir: &Path) -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        if !dir.exists() {
+            fs::DirBuilder::new()
+                .recursive(true)
+                .mode(0o700)
+                .create(dir)
+                .map_err(|e| format!("Failed to create private backup directory: {}", e))?;
+        }
+        fs::set_permissions(dir, fs::Permissions::from_mode(0o700))
+            .map_err(|e| format!("Failed to secure private backup directory: {}", e))?;
+    }
+    #[cfg(not(unix))]
+    {
+        fs::create_dir_all(dir)
+            .map_err(|e| format!("Failed to create private backup directory: {}", e))?;
+    }
+    Ok(())
+}
+
+fn create_private_file(path: &Path) -> Result<(), String> {
+    let mut opts = OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    opts.open(path)
+        .map_err(|e| format!("Failed to create private backup snapshot file: {}", e))?;
+    Ok(())
 }
 
 fn build_smtp_transport(
@@ -89,27 +162,32 @@ fn build_smtp_transport(
         .build())
 }
 
-fn read_temp_backup_bytes(db_path: &Path, temp_dir: &Path) -> Result<Vec<u8>, String> {
+fn read_temp_backup_bytes(db_path: &Path, private_root: &Path) -> Result<Vec<u8>, String> {
+    let snapshot_dir = private_root.join("tmp_backups");
+    ensure_private_dir(&snapshot_dir)?;
+
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|e| format!("System clock error: {}", e))?
         .as_nanos();
-    let temp_file = temp_dir.join(format!(
+    let temp_file = snapshot_dir.join(format!(
         "carjack_email_backup_{}_{}.db",
         std::process::id(),
         stamp
     ));
+    create_private_file(&temp_file)?;
+    let _guard = TempFileGuard(temp_file.clone());
 
-    let backup_result = create_online_sqlite_backup(db_path, &temp_file);
-    if let Err(err) = backup_result {
-        let _ = fs::remove_file(&temp_file);
-        return Err(err);
+    create_online_sqlite_backup(db_path, &temp_file)?;
+    let bytes =
+        fs::read(&temp_file).map_err(|e| format!("Failed to read backup snapshot: {}", e))?;
+    if let Err(err) = fs::remove_file(&temp_file) {
+        eprintln!(
+            "Warning: failed to remove temporary email backup snapshot: {}",
+            err
+        );
     }
-
-    let read_result =
-        fs::read(&temp_file).map_err(|e| format!("Failed to read backup file: {}", e));
-    let _ = fs::remove_file(&temp_file);
-    read_result
+    Ok(bytes)
 }
 
 #[tauri::command]
@@ -118,11 +196,7 @@ pub fn backup_local_db(
     target_dir: String,
     filename: String,
 ) -> Result<(), String> {
-    let app_data_dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("Failed to resolve app data directory: {}", e))?;
-    let db_path = app_data_dir.join(DB_FILENAME);
+    let db_path = crate::resolve_db_path(&app)?;
     let canonical_dir = validate_target_dir(&target_dir)?;
     let safe_filename = validate_backup_filename(&filename)?;
     let target_path = canonical_dir.join(&safe_filename);
@@ -144,18 +218,14 @@ pub async fn send_email_backup(
     username: String,
     to_email: String,
 ) -> Result<(), String> {
-    let password = secrets::get_smtp_password()?;
-    let app_data_dir = app
+    let password = secrets::get_smtp_password(&host, &username)?;
+    let db_path = crate::resolve_db_path(&app)?;
+    let private_root = app
         .path()
-        .app_data_dir()
-        .map_err(|e| format!("Failed to resolve app data directory: {}", e))?;
-    let temp_dir = app
-        .path()
-        .temp_dir()
-        .map_err(|e| format!("Failed to resolve temp directory: {}", e))?;
-    let db_path = app_data_dir.join(DB_FILENAME);
+        .app_config_dir()
+        .map_err(|e| format!("Failed to resolve app config directory: {}", e))?;
 
-    let db_data = read_temp_backup_bytes(&db_path, &temp_dir)?;
+    let db_data = read_temp_backup_bytes(&db_path, &private_root)?;
     let content_type = ContentType::parse("application/octet-stream")
         .map_err(|e| format!("Failed to construct MIME type: {}", e))?;
     let attachment = Attachment::new(String::from("carjack_backup.db")).body(db_data, content_type);
@@ -255,6 +325,34 @@ mod tests {
 
         drop(verify);
         drop(conn);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn temp_backup_uses_private_directory_and_cleans_up() {
+        let base =
+            std::env::temp_dir().join(format!("carjack_priv_bkp_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+
+        let src_path = base.join("carjack.db");
+        let conn = Connection::open(&src_path).unwrap();
+        conn.execute_batch("CREATE TABLE t (id INTEGER PRIMARY KEY); INSERT INTO t VALUES (1);")
+            .unwrap();
+        drop(conn);
+
+        let bytes = read_temp_backup_bytes(&src_path, &base).unwrap();
+        assert!(bytes.starts_with(b"SQLite format 3\0"));
+
+        let snap_dir = base.join("tmp_backups");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&snap_dir).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o700);
+        }
+        assert_eq!(fs::read_dir(&snap_dir).unwrap().count(), 0);
+
         let _ = fs::remove_dir_all(&base);
     }
 }

@@ -55,7 +55,6 @@ export function SettingsPage() {
     loadSettings,
     updatePdfConfig,
     updateBackupConfig,
-    saveSmtpPassword,
     clearSmtpPassword,
     resetPdfConfig,
   } = useSettingsStore();
@@ -111,10 +110,13 @@ export function SettingsPage() {
   const handleSave = async () => {
     setSettingsError(null);
     try {
-      await updatePdfConfig(formData);
-      await updateBackupConfig(backupData);
-      if (smtpPasswordInput.trim().length > 0) {
-        await saveSmtpPassword(smtpPasswordInput);
+      if (activeTab === "pdf_template") {
+        await updatePdfConfig(formData);
+      } else {
+        await updateBackupConfig(
+          backupData,
+          smtpPasswordInput.trim() || undefined
+        );
         setSmtpPasswordInput("");
       }
       setShowSavedToast(true);
@@ -129,7 +131,7 @@ export function SettingsPage() {
   const handleClearSmtpPassword = async () => {
     setSettingsError(null);
     try {
-      await clearSmtpPassword();
+      await clearSmtpPassword(backupData.emailHost, backupData.emailUser);
       setSmtpPasswordInput("");
     } catch (err) {
       setSettingsError(
