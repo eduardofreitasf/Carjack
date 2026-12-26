@@ -273,4 +273,57 @@ test.describe("Carjack E2E Smoke Suite", () => {
     await expect(page.locator("tbody tr", { hasText: "Rui Almeida" })).toBeVisible();
     await expect(page.locator("tbody tr", { hasText: "Sofia Neves" })).toBeVisible();
   });
+
+  test("6. Settings Backup Restore: rejects invalid file, confirms and restores valid backup", async ({
+    page,
+    backend,
+  }) => {
+    await createClientViaUi(page, "Cliente Atual", "910 000 000");
+
+    backend.backupSnapshots.set("/tmp/invalid.db", {
+      invalidError: "Selected file is not a valid SQLite database.",
+    });
+    backend.backupSnapshots.set("/tmp/valid_backup.db", {
+      inspection: {
+        fileName: "valid_backup.db",
+        fileSizeBytes: 20480,
+        clientsCount: 1,
+        vehiclesCount: 0,
+        servicesCount: 0,
+        expensesCount: 0,
+      },
+      sqlSeed:
+        "INSERT INTO clients (id, name, phone) VALUES (42, 'Cliente Restaurado', '966 777 888');",
+      safetyBackupPath: "/tmp/pre_restore_backups/carjack_pre_restore.db",
+    });
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Backup" }).click();
+
+    // 1. Invalid backup rejected cleanly without confirmation modal
+    backend.dialogQueue.push("/tmp/invalid.db");
+    await page.getByRole("button", { name: "Selecionar Backup (.db)" }).click();
+    await expect(page.locator(".error-banner")).toContainText(
+      "Selected file is not a valid SQLite database."
+    );
+    await expect(page.getByRole("heading", { name: "Restaurar Base de Dados" })).toBeHidden();
+
+    // 2. Valid backup opens confirmation modal with counts, then restores
+    backend.dialogQueue.push("/tmp/valid_backup.db");
+    await page.getByRole("button", { name: "Selecionar Backup (.db)" }).click();
+    await expect(page.getByRole("heading", { name: "Restaurar Base de Dados" })).toBeVisible();
+    await expect(page.locator(".modal-content")).toContainText("valid_backup.db");
+    await expect(page.locator(".modal-content")).toContainText("1 clientes");
+
+    await page.getByRole("button", { name: "Restaurar Backup" }).click();
+    await expect(page.getByText("Base de dados restaurada com sucesso!")).toBeVisible();
+    await expect(
+      page.getByText("/tmp/pre_restore_backups/carjack_pre_restore.db")
+    ).toBeVisible();
+
+    // 3. Restored data is immediately reflected in /clients
+    await page.locator(".sidebar-nav").getByRole("link", { name: "Clientes" }).click();
+    await expect(page.locator("tbody tr", { hasText: "Cliente Restaurado" })).toBeVisible();
+    await expect(page.locator("tbody tr", { hasText: "Cliente Atual" })).toHaveCount(0);
+  });
 });
