@@ -10,6 +10,10 @@ export async function getDb(): Promise<Database> {
   return dbInstance;
 }
 
+export function resetDbInstanceForTest(): void {
+  dbInstance = null;
+}
+
 async function initDb(db: Database) {
   await db.execute(`
     CREATE TABLE IF NOT EXISTS clients (

@@ -103,7 +103,7 @@ export const expenseService = {
 
     // ── Annual revenue total ──────────────────────────────────────────────────
     const [revRow] = await db.select<any[]>(
-      "SELECT COALESCE(SUM(total_price), 0) as total FROM service_orders WHERE deleted_at IS NULL AND created_at >= ? AND created_at <= ?",
+      "SELECT COALESCE(SUM(total_price), 0) as total FROM service_orders WHERE deleted_at IS NULL AND is_draft = 0 AND created_at >= ? AND created_at <= ?",
       [from, to + "T23:59:59"]
     );
 
@@ -127,7 +127,7 @@ export const expenseService = {
     );
     const revTrendRows = await db.select<any[]>(
       `SELECT strftime('%Y-%m', created_at) as month, SUM(total_price) as total
-       FROM service_orders WHERE deleted_at IS NULL AND created_at >= ? AND created_at <= ?
+       FROM service_orders WHERE deleted_at IS NULL AND is_draft = 0 AND created_at >= ? AND created_at <= ?
        GROUP BY month`,
       [from, to + "T23:59:59"]
     );
@@ -163,7 +163,7 @@ export const expenseService = {
 
     // Revenue from service_orders in this month
     const [revRow] = await db.select<any[]>(
-      "SELECT COALESCE(SUM(total_price), 0) as total FROM service_orders WHERE deleted_at IS NULL AND created_at >= ? AND created_at <= ?",
+      "SELECT COALESCE(SUM(total_price), 0) as total FROM service_orders WHERE deleted_at IS NULL AND is_draft = 0 AND created_at >= ? AND created_at <= ?",
       [from, to + "T23:59:59"]
     );
 
@@ -199,6 +199,7 @@ export const expenseService = {
               COALESCE(SUM(total_price), 0) as rev
        FROM service_orders
        WHERE deleted_at IS NULL
+         AND is_draft = 0
          AND created_at >= ? AND created_at <= ?
        GROUP BY day`,
       [from, to + "T23:59:59"]
