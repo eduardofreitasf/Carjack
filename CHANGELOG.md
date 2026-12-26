@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1](https://github.com/eduardofreitasf/Carjack/compare/v2.0.0...v2.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **app:** harden SQL allowlisting, CSV handling, logo validation, and keychain UI ([02a22a9](https://github.com/eduardofreitasf/Carjack/commit/02a22a946f9d09c20806d7c30fd8574bee619e3b)), closes [#63](https://github.com/eduardofreitasf/Carjack/issues/63)
+* **app:** harden text inputs, hex colors, LIKE search, and PDF/CSV edge cases ([5fa8c76](https://github.com/eduardofreitasf/Carjack/commit/5fa8c76edc7b6336ac15effa5dd749a7f42e7a66)), closes [#63](https://github.com/eduardofreitasf/Carjack/issues/63)
+* **backend:** harden Rust backups, OS keychain secrets, and SQLite transactions ([dd8e6dd](https://github.com/eduardofreitasf/Carjack/commit/dd8e6ddb992344cf35d83b342d5d4ca790273f40)), closes [#63](https://github.com/eduardofreitasf/Carjack/issues/63)
+* **security:** address CodeRabbit review findings for DB path, backups, and keychain ([8e2bdb1](https://github.com/eduardofreitasf/Carjack/commit/8e2bdb1915894ea808d68cb54228e1fcc3b88dd5))
+* **security:** comprehensive security review and hardening for app, SQL, and Tauri backend ([fd554fa](https://github.com/eduardofreitasf/Carjack/commit/fd554faab1f7700735660c36f79228454157d1c8))
+* **security:** enforce strict offline CSP and least-privilege capabilities ([14c855d](https://github.com/eduardofreitasf/Carjack/commit/14c855dac59729f03c7752a432ab9abc859b3bbe)), closes [#63](https://github.com/eduardofreitasf/Carjack/issues/63)
+* **security:** merge security review and hardening from development into main ([a906438](https://github.com/eduardofreitasf/Carjack/commit/a90643895e3632a070ba2502ecb86c3c78cb895b))
+* **security:** resolve CodeRabbit review findings for DB path, backups, and keychain ([d3fbe53](https://github.com/eduardofreitasf/Carjack/commit/d3fbe5344497c229d0dbdc62ed4f9a3728e756a6)), closes [#63](https://github.com/eduardofreitasf/Carjack/issues/63)
+
 ## [2.0.0](https://github.com/eduardofreitasf/Carjack/compare/v1.3.0...v2.0.0) (2026-12-15)
 
 
