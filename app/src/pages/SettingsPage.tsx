@@ -7,6 +7,7 @@ import {
   Database,
   Eye,
   FileText,
+  Trash2,
   ZoomIn,
   ZoomOut
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { ServiceOrder } from "../db";
 import { TemplateConfigForm } from "../components/TemplateConfigForm";
 import { BackupConfigForm } from "../components/BackupConfigForm";
 import { RestoreBackupSection } from "../components/RestoreBackupSection";
+import { RecycleBinSection } from "../components/RecycleBinSection";
 import { ImportSection } from "../components/ImportSection";
 import { ExportSection } from "../components/ExportSection";
 import { validateLogoFile } from "../utils/security";
@@ -45,7 +47,7 @@ const MOCK_PREVIEW_ORDER: ServiceOrder = {
   ],
 };
 
-type ActiveTab = "pdf_template" | "backup_data";
+type ActiveTab = "pdf_template" | "backup_data" | "recycle_bin";
 
 export function SettingsPage() {
   const {
@@ -221,14 +223,16 @@ export function SettingsPage() {
             </button>
           )}
 
-          <button
-            className="btn"
-            onClick={handleSave}
-            style={{ display: "flex", alignItems: "center", gap: "8px" }}
-          >
-            <Save size={18} />
-            <span>Guardar</span>
-          </button>
+          {activeTab !== "recycle_bin" && (
+            <button
+              className="btn"
+              onClick={handleSave}
+              style={{ display: "flex", alignItems: "center", gap: "8px" }}
+            >
+              <Save size={18} />
+              <span>Guardar</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -258,10 +262,19 @@ export function SettingsPage() {
           <Database size={18} />
           <span>Backup</span>
         </button>
+
+        <button
+          className={`tab-btn ${activeTab === "recycle_bin" ? "active" : ""}`}
+          onClick={() => setActiveTab("recycle_bin")}
+          style={{ display: "flex", alignItems: "center", gap: "8px" }}
+        >
+          <Trash2 size={18} />
+          <span>Reciclagem</span>
+        </button>
       </div>
 
       {/* Tab Panels */}
-      {activeTab === "pdf_template" ? (
+      {activeTab === "pdf_template" && (
         <div className="settings-split-layout">
           {/* LEFT: Scrollable Consolidated Form */}
           <div className="settings-form-pane">
@@ -324,7 +337,8 @@ export function SettingsPage() {
             </div>
           </div>
         </div>
-      ) : (
+      )}
+      {activeTab === "backup_data" && (
         /* Backup & Data Tab Panels */
         <div className="settings-data-layout">
           {/* Section 1: Automated Backups */}
@@ -344,10 +358,11 @@ export function SettingsPage() {
           {/* Section 3: CSV Import utility */}
           <ImportSection />
 
-          {/* Section 3: CSV Export utility */}
+          {/* Section 4: CSV Export utility */}
           <ExportSection />
         </div>
       )}
+      {activeTab === "recycle_bin" && <RecycleBinSection />}
     </div>
   );
 }

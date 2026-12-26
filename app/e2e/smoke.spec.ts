@@ -326,4 +326,66 @@ test.describe("Carjack E2E Smoke Suite", () => {
     await expect(page.locator("tbody tr", { hasText: "Cliente Restaurado" })).toBeVisible();
     await expect(page.locator("tbody tr", { hasText: "Cliente Atual" })).toHaveCount(0);
   });
+
+  test("7. Settings Recycle Bin: conflict rejection and chained parent restore", async ({
+    page,
+    backend: _backend,
+  }) => {
+    await createClientViaUi(page, "Tiago Mendes", "918 222 333");
+    await createVehicleViaUi(page, "Tiago Mendes", "rc-71-aa", "Peugeot", "208", "2022");
+
+    // Soft-delete vehicle and then its owner client
+    await page
+      .locator("tbody tr", { hasText: "RC-71-AA" })
+      .getByTitle("Eliminar Veículo")
+      .click();
+    await page.locator(".modal-footer").getByRole("button", { name: "Eliminar" }).click();
+    await expect(page.locator("tbody tr", { hasText: "RC-71-AA" })).toHaveCount(0);
+
+    await page.goto("/clients");
+    await page
+      .locator("tbody tr", { hasText: "Tiago Mendes" })
+      .getByTitle("Eliminar Cliente")
+      .click();
+    await page.locator(".modal-footer").getByRole("button", { name: "Eliminar" }).click();
+
+    // Create a new active client with a conflicting name, then try restoring deleted client
+    await createClientViaUi(page, "Tiago Mendes", "919 999 888");
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Reciclagem" }).click();
+
+    const deletedClientRow = page.locator("tbody tr", { hasText: "Tiago Mendes" }).first();
+    await expect(deletedClientRow).toBeVisible();
+    await deletedClientRow.getByRole("button", { name: "Restaurar" }).click();
+    await expect(page.locator(".error-banner")).toContainText(
+      'já existe um cliente ativo com o nome "Tiago Mendes"'
+    );
+
+    // Rename active client to clear conflict, then restore vehicle with its deleted parent
+    await page.goto("/clients");
+    await page
+      .locator("tbody tr", { hasText: "Tiago Mendes" })
+      .getByTitle("Editar Cliente")
+      .click();
+    await page.getByPlaceholder("Nome completo").fill("Tiago Outro");
+    await page.getByRole("button", { name: "Guardar Alterações" }).click();
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Reciclagem" }).click();
+    const deletedVehicleRow = page.locator("tbody tr", { hasText: "RC-71-AA" });
+    await expect(deletedVehicleRow).toContainText("Requer restaurar:");
+    await deletedVehicleRow.getByRole("button", { name: "Restaurar" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Restaurar Registos Associados" })
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Restaurar em Conjunto" }).click();
+    await expect(page.getByText('"RC-71-AA" restaurado com sucesso')).toBeVisible();
+
+    // Both restored vehicle and restored original client appear in active pages
+    await page.locator(".sidebar-nav").getByRole("link", { name: "Veículos" }).click();
+    await expect(page.locator("tbody tr", { hasText: "RC-71-AA" })).toBeVisible();
+    await page.locator(".sidebar-nav").getByRole("link", { name: "Clientes" }).click();
+    await expect(page.locator("tbody tr", { hasText: "Tiago Mendes" })).toBeVisible();
+  });
 });
