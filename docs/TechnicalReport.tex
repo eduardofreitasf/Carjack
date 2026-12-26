@@ -45,7 +45,7 @@ left=3cm,  right=2.5cm
 \usepackage{graphicx}
 \usepackage{scalerel}
 \usepackage{tikz}
-\usetikzlibrary{calc}
+\usetikzlibrary{calc, positioning, arrows.meta, fit, backgrounds}
 
 % -- Tables ---------------------------------------------------
 \usepackage{booktabs}
@@ -86,7 +86,7 @@ left=3cm,  right=2.5cm
 	\small\color{TextGray}\textit{Carjack \textemdash{} Technical Report}%
 }
 \fancyhead[R]{%
-	\small\color{TextGray}v1.0.0%
+	\small\color{TextGray}v2.0.0%
 }
 \fancyfoot[L]{%
 	\small\color{TextGray}Technical Report%
@@ -152,7 +152,7 @@ left=3cm,  right=2.5cm
 	urlcolor    = Blue,
 	citecolor   = Blue,
 	pdftitle    = {Carjack --- Technical Report},
-	pdfauthor   = {Your Name},
+	pdfauthor   = {Eduardo Freitas Fernandes},
 	pdfsubject  = {Technical Report},
 	pdfkeywords = {Tauri, React, TypeScript, SQLite, Desktop Application},
 }
@@ -267,7 +267,7 @@ left=3cm,  right=2.5cm
 					@{\hskip 2cm}
 					>{\color{TextGray}\small\bfseries}l
 					>{\small}l}
-				Author    & Eduardo Freitas Fernandes      & Version   & 1.0.0      \\
+				Author    & Eduardo Freitas Fernandes      & Version   & 2.0.0      \\
 				Date      & \monthyear     & Status    &
 				\textcolor{StatusGreen}{\bfseries Final}        \\
 				Document  & Technical Report & Language  & English    \\
@@ -295,8 +295,9 @@ left=3cm,  right=2.5cm
 		
 		Carjack is built with \term{Tauri v2} and \term{Rust} for the desktop
 		shell, \term{React 19} and \term{TypeScript} for the user interface, and
-		\term{SQLite} for local data persistence. The application runs entirely
-		offline, with no server or cloud dependency.
+		\term{SQLite} for local data persistence. The application is offline-first
+		with no cloud or backend server dependency, while optionally supporting
+		scheduled local and SMTP email database backups.
 		
 		The intended reader is a developer who wants to understand, maintain, or
 		extend the system. Usage instructions are covered separately in the User
@@ -310,13 +311,14 @@ left=3cm,  right=2.5cm
 		\toprule
 		\textbf{Version} & \textbf{Date} & \textbf{Description} & \textbf{Author} \\
 		\midrule
-		1.0.0 & June 2026 & Initial document created           & Eduardo Fernandes \\
+		1.0.0 & June 2026     & Initial document created           & Eduardo Fernandes \\
+		2.0.0 & December 2026 & Updated for Carjack v2.0.0 rebrand, legacy DB migration, expenses, drafts, PDF customization, and automated backups & Eduardo Fernandes \\
 		\bottomrule
 	\end{tabularx}
 	
 	\vspace{1cm}
 	\noindent\small\color{TextGray}
-	This document describes version 1.0.0 of Carjack.
+	This document describes version 2.0.0 of Carjack.
 	For changes to the application itself, refer to the project \texttt{CHANGELOG.md}.
 	
 	\newpage
@@ -338,28 +340,29 @@ left=3cm,  right=2.5cm
 	\chapter{Introduction}
 	
 	\section{Purpose}
-	This document is the technical reference for \textbf{Carjack} version 1.0.0.
+	This document is the technical reference for \textbf{Carjack} version 2.0.0.
 	Its purpose is to describe the internal design of the system in sufficient detail
 	that a developer can understand, maintain, or extend the application without
 	prior knowledge of the codebase.
 	
 	The report covers the system architecture, the technology stack, the database
-	schema, the state management strategy, and the build and release process.
+	schema and legacy migration strategy, the state management design, the Rust
+	backend commands, and the build and release process.
 	It does \emph{not} cover end-user workflows or feature usage; those topics
 	are addressed separately in the User Manual.
 	
 	\section{Scope}
 	This document applies exclusively to the \textbf{desktop application} component
-	of Carjack. The following topics are in scope:
+	of Carjack (\texttt{app/}). The following topics are in scope:
 	
 	\begin{itemize}
 		\item Overall system architecture and the two-process model (WebView + Tauri shell).
-		\item Frontend structure: pages, components, routing, and state management.
-		\item Backend integration: the Tauri SQL plugin and the service layer.
-		\item Database design: schema, relationships, business rules, and soft-delete strategy.
-		\item CSV import and export format specification.
-		\item Development environment setup, production build process, and output artefacts.
-		\item Known technical limitations of the current release.
+		\item Frontend structure: pages, components, custom hooks, routing, and Zustand state management.
+		\item Backend integration: Tauri plugins, custom Rust commands (automated local and SMTP email backups), and the TypeScript service layer.
+		\item Database design: schema across six tables, idempotent column migrations, automatic v1-to-v2 legacy migration, business rules, and soft-delete strategy.
+		\item CSV import and export format specification across clients, vehicles, service orders, and expenses.
+		\item Development environment setup, production build process, release automation, and output artefacts.
+		\item Known technical limitations of the v2.0.0 release.
 	\end{itemize}
 	
 	The following topics are explicitly \textbf{out of scope}: user interface usage
@@ -406,28 +409,38 @@ left=3cm,  right=2.5cm
 	
 	\section{Application Purpose}
 	\textbf{Carjack} is a desktop application designed to manage the
-	day-to-day operations of a small mechanic shop. It provides a centralised,
-	offline system for recording and querying:
+	day-to-day operations of an independent mechanic shop. It provides a centralised,
+	offline-first system for recording and querying:
 
 	\begin{itemize}
-		\item \textbf{Clients} --- the vehicle owners who bring their cars for service.
-		\item \textbf{Vehicles} --- each registered car, associated with one client.
-		\item \textbf{Service Orders} --- repair and maintenance records linked to a
-		      vehicle, including itemised operations, mileage, labour hours, and total price.
+		\item \textbf{Clients} --- the vehicle owners who bring their cars for service,
+		      with quick-access profile overlays showing registered vehicles and full history.
+		\item \textbf{Vehicles} --- each registered car, associated with one client
+		      and uniquely identified by its uppercase licence plate.
+		\item \textbf{Service Orders \& Drafts} --- repair and maintenance records linked
+		      to a vehicle, including itemised operations, mileage, labour hours,
+		      invariant total pricing, draft workflows (\texttt{is\_draft}), inline
+		      client/vehicle creation, and per-operation / labour PDF visibility controls.
+		\item \textbf{Expenses} --- shop expenditures (date, description, cost, receipt
+		      number) with list filtering, annual revenue-vs-expenses analytics, and
+		      monthly profit/loss breakdowns.
+		\item \textbf{Settings \& Automation} --- customisable PDF print templates with
+		      real-time preview, automated scheduled backups (local directory copy or
+		      SMTP email attachment), and CSV import/export across all four entities.
 	\end{itemize}
 
 	The application also provides a \textbf{Dashboard} with summary statistics and
-	trend charts, and supports \textbf{CSV import and export} to allow data migration
-	and backup. Service orders can be printed or downloaded as a \textbf{PDF invoice}.
+	trend charts calculated strictly from finalised service orders.
 
-	Carjack runs entirely \textbf{offline}. It has no server, no cloud dependency,
-	and no network requirement at runtime. All data is stored locally in a single
-	SQLite database file on the user's machine.
+	Carjack is \textbf{offline-first}. All operational data is stored locally in a
+	single SQLite database file (\texttt{carjack.db}) on the user's machine with no
+	cloud server requirement. Network access is used solely if the user explicitly
+	enables scheduled SMTP email backups.
 
 	\section{Technology Stack}
 
 	Table~\ref{tab:stack} lists the libraries and frameworks that make up the
-	Carjack technology stack.
+	Carjack v2.0.0 technology stack.
 
 	\begin{table}[H]
 		\centering
@@ -437,16 +450,19 @@ left=3cm,  right=2.5cm
 			\midrule
 			UI Framework      & React 19 + TypeScript            & Component-based frontend interface \\
 			Build Tool        & Vite 7                           & Development server and production bundler \\
-			Desktop Shell     & Tauri v2 (Rust)                  & Native window, OS integration, and IPC bridge \\
-			Database          & SQLite via \texttt{plugin-sql}   & Local, file-based data persistence \\
-			State Management  & Zustand 5                        & Global client-side state and mutation orchestration \\
+			Desktop Shell     & Tauri v2 (Rust)                  & Native window, OS integration, startup hooks, and IPC bridge \\
+			Database          & SQLite via \texttt{plugin-sql}   & Local, file-based data persistence (\texttt{carjack.db}) \\
+			Native Dialogs    & \texttt{plugin-dialog} / \texttt{plugin-opener} & Native directory picker for local backups and OS opener \\
+			Email Backups     & \texttt{lettre} (Rust SMTP)      & TLS-encrypted SMTP dispatch of scheduled database backups \\
+			State Management  & Zustand 5                        & Global client-side state, settings persistence, and layout state \\
 			Routing           & react-router-dom v7              & Client-side page navigation \\
-			Charts            & recharts                         & Dashboard statistics visualisations \\
-			PDF Generation    & jsPDF + html2canvas              & Service order invoice export \\
+			Date Utilities    & \texttt{react-datepicker} + \texttt{date-fns} & Localised date selection and backup schedule interval checks \\
+			Charts            & recharts                         & Dashboard and expense analytics visualisations \\
+			PDF Generation    & jsPDF + html2canvas              & Customisable service order invoice printing and PDF export \\
 			Icons             & lucide-react                     & Consistent UI icon set \\
 			\bottomrule
 		\end{tabularx}
-		\caption{Carjack technology stack}
+		\caption{Carjack v2.0.0 technology stack}
 		\label{tab:stack}
 	\end{table}
 
@@ -470,8 +486,8 @@ left=3cm,  right=2.5cm
 		\item \textbf{RAM}: 256 MB available (the application is lightweight).
 		\item \textbf{Disk}: 50 MB for the installer; additional space for the SQLite
 		      database, which grows proportionally to the volume of records.
-		\item \textbf{Display}: 1024 × 768 minimum resolution. The UI is optimised
-		      for 1280 × 800 and above.
+		\item \textbf{Display}: 1024 $\times$ 768 minimum resolution. The UI is optimised
+		      for 1280 $\times$ 800 and above.
 	\end{itemize}
 
 	\subsection*{Development Prerequisites}
@@ -485,42 +501,124 @@ left=3cm,  right=2.5cm
 
 	\section{High-Level Data Flow}
 
-	All data access in Carjack follows a strict, layered path from the UI
-	down to the SQLite database and back. Figure~\ref{fig:dataflow} illustrates
-	this flow at a high level.
+	All operational data access in Carjack follows a strict, layered path from
+	the React UI down to SQLite and back, supplemented by a direct IPC path to
+	custom Rust commands for automated backups. Figure~\ref{fig:dataflow}
+	illustrates both communication paths across the Tauri process boundary.
 
 	\begin{enumerate}
 		\item \textbf{User Interaction}: The user performs an action in the React UI
-		      (e.g., clicks ``Save'' on a new client form).
+		      (e.g., clicks ``Save'' on a client form or configures backup settings).
 		\item \textbf{Zustand Store}: The UI calls an action on the relevant
-		      \term{Zustand} store (e.g., \texttt{useClientStore. createClient()}).
+		      \term{Zustand} store (e.g., \texttt{useClientStore.createClient()}).
 		      The store sets a \texttt{loading} flag and delegates to the service layer.
 		\item \textbf{Service Layer}: A TypeScript service module (e.g.,
-		      \texttt{clientService.ts}) constructs the SQL query and calls
-		      \texttt{db.execute()} or \texttt{db.select()}.
+		      \texttt{clientService.ts}, \texttt{expenseService.ts}) constructs the
+		      parameterised SQL query and invokes \texttt{db.execute()} or \texttt{db.select()}.
 		\item \textbf{Tauri SQL Plugin}: The \texttt{@tauri-apps/plugin-sql} library
 		      serialises the query and parameters as JSON and sends them over the
 		      \term{IPC} bridge to the Tauri Rust core.
 		\item \textbf{Rust Core / SQLite}: The Rust side of the plugin executes the
-		      query against the local SQLite file (\texttt{mechanicpro.db}) and returns
+		      query against the local SQLite file (\texttt{carjack.db}) and returns
 		      the result as a JSON payload.
 		\item \textbf{Store Update}: The Zustand store receives the result, updates
-		      its state (e.g., the \texttt{clients} array), and clears the
-		      \texttt{loading} flag. React re-renders only the components that
-		      subscribe to the changed state slice.
+		      its state, and clears the \texttt{loading} flag. React re-renders only
+		      the components subscribed to the updated slice.
+		\item \textbf{Automated Backup Path}: Independently, the
+		      \texttt{useBackupScheduler} hook runs on launch and every hour,
+		      calling \texttt{invoke("backup\_local\_db")} or
+		      \texttt{invoke("send\_email\_backup")} over IPC to copy
+		      \texttt{carjack.db} to a local folder or email it via SMTP.
 	\end{enumerate}
 
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=0.9\textwidth]{figures/dataflow.png}
-		\caption{High-level data flow from user interaction to SQLite and back}
+		\resizebox{\textwidth}{!}{%
+		\begin{tikzpicture}[
+			font=\sffamily\footnotesize,
+			box/.style={
+				draw=Navy, line width=0.8pt, rounded corners=4pt,
+				fill=white, align=center, minimum height=1.05cm,
+				inner xsep=8pt, inner ysep=5pt, text=Navy
+			},
+			rustbox/.style={
+				draw=Blue, line width=0.9pt, rounded corners=4pt,
+				fill=LightBlue!45, align=center, minimum height=1.05cm,
+				inner xsep=8pt, inner ysep=5pt, text=Navy
+			},
+			storebox/.style={
+				draw=StatusGreen, line width=0.9pt, rounded corners=4pt,
+				fill=StatusGreen!10, align=center, minimum height=1.05cm,
+				inner xsep=8pt, inner ysep=5pt, text=Navy
+			},
+			arr/.style={-{Stealth[length=6pt]}, line width=0.9pt, draw=Navy},
+			retarr/.style={-{Stealth[length=6pt]}, line width=0.8pt, dashed, draw=Blue},
+			ipc/.style={draw=Blue, dashed, line width=1pt}
+		]
+			% --- WebView Row (CRUD / SQL Path) ---
+			\node[box, minimum width=2.4cm] (ui) {\textbf{React UI}\\{\scriptsize Pages \& Modals}};
+			\node[box, minimum width=2.6cm, right=0.8cm of ui] (store) {\textbf{Zustand Stores}\\{\scriptsize 5 Domain Stores}};
+			\node[box, minimum width=2.6cm, right=0.8cm of store] (service) {\textbf{Service Layer}\\{\scriptsize 7 TS Services}};
+			\node[box, minimum width=2.7cm, right=0.8cm of service] (sqljs) {\textbf{SQL Plugin JS}\\{\scriptsize \texttt{plugin-sql}}};
+
+			% --- WebView Row 2 (Backup Scheduler) ---
+			\node[box, minimum width=3.4cm, below=1.2cm of store, xshift=1.4cm] (sched) {\textbf{Backup Scheduler}\\{\scriptsize \texttt{useBackupScheduler.ts}}};
+			\node[box, minimum width=2.7cm, below=1.2cm of sqljs] (invokejs) {\textbf{Tauri Core API}\\{\scriptsize \texttt{invoke()}}};
+
+			% --- Rust Process Nodes ---
+			\node[rustbox, minimum width=2.9cm, right=1.5cm of sqljs] (sqlrs) {\textbf{Rust SQL Plugin}\\{\scriptsize \texttt{tauri-plugin-sql}}};
+			\node[rustbox, minimum width=2.9cm, below=1.2cm of sqlrs] (cmds) {\textbf{Rust Commands}\\{\scriptsize \texttt{backup\_local\_db}}\\ {\scriptsize \texttt{send\_email\_backup}}};
+
+			% --- External / Storage Nodes ---
+			\node[storebox, minimum width=2.6cm, right=0.9cm of sqlrs] (sqlite) {\textbf{SQLite File}\\{\scriptsize \texttt{carjack.db}}};
+			\node[storebox, minimum width=2.6cm, right=0.9cm of cmds] (targets) {\textbf{Backup Targets}\\{\scriptsize Local FS / SMTP}};
+
+			% --- Startup Migration Hook ---
+			\node[rustbox, minimum width=5.6cm, below=0.9cm of cmds, xshift=1.6cm, fill=LightGray, draw=TextGray] (mig) {\textbf{Startup Setup Hook:} \texttt{migrate\_legacy\_database()}\\{\scriptsize Copies \texttt{com.asus.mechanicpro/mechanicpro.db} $\rightarrow$ \texttt{carjack.db} once on first v2 launch}};
+
+			% --- Process Containers (Background Layer) ---
+			\begin{scope}[on background layer]
+				\node[draw=RuleGray, fill=LightGray!70, rounded corners=6pt, inner sep=12pt,
+					fit=(ui)(store)(service)(sqljs)(sched)(invokejs),
+					label={[anchor=north west, font=\sffamily\scriptsize\bfseries, text=TextGray]north west:WEBVIEW PROCESS (REACT + TYPESCRIPT)}] (webview) {};
+				\node[draw=Blue!50, fill=LightBlue!15, rounded corners=6pt, inner sep=12pt,
+					fit=(sqlrs)(cmds)(sqlite)(targets)(mig),
+					label={[anchor=north west, font=\sffamily\scriptsize\bfseries, text=Blue]north west:NATIVE RUST CORE PROCESS (TAURI V2)}] (rustproc) {};
+			\end{scope}
+
+			% --- IPC Divider ---
+			\draw[ipc] ($(webview.east)+(0.42cm, 1.95cm)$) -- ($(webview.east)+(0.42cm, -2.85cm)$)
+				node[pos=0.5, rotate=90, above=3pt, fill=white, inner sep=2pt, font=\sffamily\scriptsize\bfseries, text=Blue] {JSON IPC Bridge};
+
+			% --- Arrows: CRUD Path ---
+			\draw[arr] (ui) -- (store);
+			\draw[arr] (store) -- (service);
+			\draw[arr] (service) -- (sqljs);
+			\draw[arr] (sqljs) -- (sqlrs);
+			\draw[arr] (sqlrs) -- (sqlite);
+
+			% --- Return Arrow ---
+			\draw[retarr] (sqlrs.north) -- ++(0,0.35) -| node[pos=0.25, above, font=\sffamily\scriptsize, text=Blue] {JSON rows / state refresh} (store.north);
+
+			% --- Arrows: Backup Path ---
+			\draw[arr] (store.south) |- (sched.west);
+			\draw[arr] (sched) -- (invokejs);
+			\draw[arr] (invokejs) -- (cmds);
+			\draw[arr] (cmds) -- (targets);
+			\draw[arr, draw=TextGray] (sqlite.south) |- (cmds.north east);
+			\draw[arr, dashed, draw=TextGray] (mig.east) -| (sqlite.south east);
+		\end{tikzpicture}%
+		}
+		\caption{High-level two-process data flow across the SQL plugin and Rust backup commands}
 		\label{fig:dataflow}
 	\end{figure}
 
-	\infobox{\textbf{Note:} There are no custom Rust commands in Carjack. All
-		database access is handled entirely from the TypeScript side using the
-		\term{Tauri SQL plugin's} JavaScript bindings. The Rust layer is used
-		solely for its native window, OS integration, and IPC capabilities.}
+	\infobox{\textbf{Architecture Update (v2.0.0):} While all entity CRUD queries
+		continue to flow through \texttt{@tauri-apps/plugin-sql}, Carjack v2.0.0
+		adds custom Rust commands (\texttt{backup\_local\_db} and
+		\texttt{send\_email\_backup}) and a startup setup hook
+		(\texttt{migrate\_legacy\_database}) in \texttt{app/src-tauri/src/lib.rs}
+		to handle native file-system backup, SMTP delivery, and v1-to-v2 database migration.}
 	
 	% =============================================================
 	%  CHAPTER 3 --- ARCHITECTURE
@@ -545,28 +643,33 @@ left=3cm,  right=2.5cm
 
 	The two processes cannot share memory. All data exchange between the frontend
 	and the Rust core is serialised to JSON and passed through Tauri's
-	\term{IPC bridge}. In Carjack, this bridge is used exclusively by the
-	\texttt{@tauri-apps/plugin-sql} library --- there are no hand-authored Tauri
-	commands or Rust source files in the project beyond the default Tauri scaffold.
+	\term{IPC bridge}. In Carjack v2.0.0, this bridge carries both SQLite queries
+	via \texttt{@tauri-apps/plugin-sql} and direct \texttt{invoke()} calls to custom
+	Rust commands authored in \texttt{app/src-tauri/src/lib.rs} for local and SMTP
+	email database backups.
 
 	\section{Frontend - React and TypeScript}
 
 	\subsection{Component Structure}
-	The frontend source lives in \texttt{app/src/} and is divided into four
-	categories:
+	The frontend source lives in \texttt{app/src/} and is organised into six
+	functional areas:
 
 	\begin{itemize}
 		\item \textbf{Pages} (\texttt{src/pages/}): Route-level components, each
 		      corresponding to a distinct view in the application. There are eight
-		      pages in total (see Section~\ref{sec:routing}).
+		      page components mapped across nine routes (see Section~\ref{sec:routing}).
 		\item \textbf{Components} (\texttt{src/components/}): Reusable UI elements
-		      shared across pages. These include modal dialogs and structural
-		      components.
-		\item \textbf{Stores} (\texttt{src/store/}): Zustand global state modules
+		      shared across pages, including modals, profile overlays, settings forms,
+		      CSV import/export panels, and the customisable PDF print template.
+		\item \textbf{Stores} (\texttt{src/store/}): Five Zustand global state modules
 		      (see Section~\ref{sec:state}).
-		\item \textbf{Services} (\texttt{src/services/}): TypeScript modules that
-		      encapsulate all SQL queries and business logic (see
-		      Section~\ref{sec:ipc}).
+		\item \textbf{Services} (\texttt{src/services/}): Seven TypeScript modules
+		      that encapsulate all SQL queries and domain logic (see Section~\ref{sec:ipc}).
+		\item \textbf{Hooks} (\texttt{src/hooks/}): Custom React hooks, including
+		      \texttt{useBackupScheduler.ts} for background scheduled backup execution.
+		\item \textbf{Types} (\texttt{src/types/}): Shared configuration interfaces
+		      and defaults (\texttt{config.ts}: \texttt{PdfTemplateConfig},
+		      \texttt{BackupConfig}, and \texttt{PRESET\_PALETTES}).
 	\end{itemize}
 
 	Table~\ref{tab:components} lists the components in \texttt{src/components/}
@@ -576,15 +679,21 @@ left=3cm,  right=2.5cm
 		\centering
 		\begin{tabularx}{\textwidth}{l X}
 			\toprule
-			\textbf{Component}            & \textbf{Role} \\
+			\textbf{Component}                  & \textbf{Role} \\
 			\midrule
-			\texttt{Layout.tsx}           & Root shell; renders the sidebar and the \texttt{<Outlet />} for nested routes \\
-			\texttt{Sidebar.tsx}          & Navigation menu with links to all pages \\
-			\texttt{ClientModal.tsx}      & Modal form for creating and editing clients \\
-			\texttt{VehicleModal.tsx}     & Modal form for creating and editing vehicles \\
-			\texttt{ConfirmModal.tsx}     & Generic confirmation dialog for destructive actions \\
-			\texttt{VehicleHistoryOverlay.tsx} & Slide-in panel displaying the full service history for a vehicle \\
-			\texttt{PrintTemplate.tsx}    & Hidden DOM element used by html2canvas for PDF generation \\
+			\texttt{Layout.tsx}                 & Root shell; renders the collapsible sidebar and \texttt{<Outlet />} for nested routes \\
+			\texttt{Sidebar.tsx}                & Collapsible navigation menu bound to \texttt{useLayoutStore} \\
+			\texttt{ClientModal.tsx}            & Modal form for creating and editing clients (also triggered inline from service order creation) \\
+			\texttt{VehicleModal.tsx}           & Modal form for creating and editing vehicles (also triggered inline from service order creation) \\
+			\texttt{ConfirmModal.tsx}           & Generic confirmation dialog for destructive actions \\
+			\texttt{ClientProfileOverlay.tsx}   & Modal overlay showing a client's registered vehicles and clickable service history \\
+			\texttt{VehicleProfileOverlay.tsx}  & Modal overlay showing vehicle specifications, owner details, and full service history \\
+			\texttt{VehicleHistoryOverlay.tsx}  & Slide-in panel displaying service history for a selected vehicle inside order creation \\
+			\texttt{PrintTemplate.tsx}          & Configurable A4 document template (7 layout styles, 3 densities, live preview and PDF export) \\
+			\texttt{TemplateConfigForm.tsx}     & Settings form for shop branding, logo upload, colour presets, layout style, and visibility toggles \\
+			\texttt{BackupConfigForm.tsx}       & Settings form for automated backup frequency, local directory picker, and SMTP configuration \\
+			\texttt{ImportSection.tsx}          & CSV file import cards for clients, vehicles, service orders, and expenses \\
+			\texttt{ExportSection.tsx}          & CSV file export cards for clients, vehicles, service orders, and expenses \\
 			\bottomrule
 		\end{tabularx}
 		\caption{Reusable components in \texttt{src/components/}}
@@ -593,135 +702,180 @@ left=3cm,  right=2.5cm
 
 	\subsection{State Management}
 	\label{sec:state}
-	Global application state is managed with \term{Zustand} (v5). Three stores
-	are defined in \texttt{src/store/}, one per primary entity domain:
+	Global application state is managed with \term{Zustand} (v5). Five stores
+	are defined in \texttt{src/store/}:
 
 	\begin{itemize}
 		\item \texttt{useClientStore.ts} --- holds the \texttt{clients} array,
 		      the active \texttt{search} string, and async mutation actions
 		      (\texttt{createClient}, \texttt{updateClient}, \texttt{deleteClient}).
 		\item \texttt{useVehicleStore.ts} --- holds the \texttt{vehicles} array,
-		      the active \texttt{search} string, and the equivalent mutation actions.
+		      the active \texttt{search} string, and the equivalent CRUD actions.
 		\item \texttt{useServiceOrderStore.ts} --- holds the \texttt{serviceOrders}
-		      array, the active \texttt{search} string, the \texttt{sortOrder}
-		      preference (\texttt{ASC}/\texttt{DESC}), and mutation actions.
+		      array, active \texttt{search} string, \texttt{sortOrder}
+		      (\texttt{ASC}/\texttt{DESC}), \texttt{activeTab}
+		      (\texttt{"finalized"} or \texttt{"draft"}), and CRUD actions including
+		      \texttt{updateServiceOrder} for draft editing and finalisation.
+		\item \texttt{useSettingsStore.ts} --- loads and persists
+		      \texttt{pdfConfig} (\texttt{PdfTemplateConfig}) and
+		      \texttt{backupConfig} (\texttt{BackupConfig}) as JSON documents in the
+		      SQLite \texttt{settings} table, with optimistic UI updates for real-time
+		      PDF preview and a \texttt{resetPdfConfig()} action.
+		\item \texttt{useLayoutStore.ts} --- manages global UI shell state
+		      (\texttt{isSidebarCollapsed} and \texttt{toggleSidebar}).
 	\end{itemize}
 
-	Each store follows the same pattern: every mutation action (\texttt{create},
-	\texttt{update}, \texttt{delete}) calls the corresponding service function,
-	then automatically calls \texttt{fetchX()} to refresh the list. This ensures
-	that all components subscribed to the store see the updated data without
-	requiring manual callback chains or prop drilling.
-
-	Search terms and sort preferences are persisted to \texttt{sessionStorage} so
-	that navigation between pages does not reset the user's last query.
+	Each entity store follows the same pattern: every mutation action
+	(\texttt{create}, \texttt{update}, \texttt{delete}) delegates to the service
+	layer and automatically calls \texttt{fetchX()} to refresh the list. Search
+	terms and sort preferences are persisted to \texttt{sessionStorage} so
+	navigating between views preserves the active query. Expenses
+	(\texttt{ExpensesPage.tsx}) query \texttt{expenseService.ts} directly with
+	page-local filter, year, and month state.
 
 	\infobox{\textbf{Design Note:} Zustand stores act as both the state container
-		and the hook interface. Components call \texttt{useClientStore()} directly;
-		no additional custom hook wrapper layer is needed.}
+		and the hook interface. Components call \texttt{useClientStore()} or
+		\texttt{useSettingsStore()} directly; no additional wrapper layer is needed.}
 
 	\subsection{Routing}
 	\label{sec:routing}
 	Client-side routing is handled by \term{react-router-dom} v7. The route
-	tree is defined in \texttt{src/App.tsx} using a single nested layout route:
+	tree is defined in \texttt{src/App.tsx} using a single nested layout route.
+	In v2.0.0, the standalone \texttt{/import} and \texttt{/export} pages were
+	consolidated into the Backup tab of \texttt{/settings}, and routes were added
+	for expenses and draft editing (Table~\ref{tab:routes}).
 
 	\begin{table}[H]
 		\centering
 		\begin{tabularx}{\textwidth}{l l X}
 			\toprule
-			\textbf{Path}           & \textbf{Component}              & \textbf{Description} \\
+			\textbf{Path}              & \textbf{Component}              & \textbf{Description} \\
 			\midrule
-			\texttt{/}              & \texttt{DashboardPage}          & Summary statistics and trend charts \\
-			\texttt{/clients}       & \texttt{ClientsPage}            & Searchable client list with CRUD \\
-			\texttt{/vehicles}      & \texttt{VehiclesPage}           & Searchable vehicle list with CRUD \\
-			\texttt{/services}      & \texttt{ServicesPage}           & Service order list with search and sort \\
-			\texttt{/services/new}  & \texttt{CreateServiceOrderPage} & Multi-step form to create a service order \\
-			\texttt{/services/:id}  & \texttt{ServiceOrderDetailsPage}& Detail view, print, and PDF export \\
-			\texttt{/import}        & \texttt{ImportPage}             & CSV data import for all three entities \\
-			\texttt{/export}        & \texttt{ExportPage}             & CSV data export for all three entities \\
+			\texttt{/}                 & \texttt{DashboardPage}          & Summary KPIs, quick actions, top lists, and trend charts (finalised orders only) \\
+			\texttt{/clients}          & \texttt{ClientsPage}            & Searchable client list with CRUD and profile overlay \\
+			\texttt{/vehicles}         & \texttt{VehiclesPage}           & Searchable vehicle list with CRUD and profile overlay \\
+			\texttt{/services}         & \texttt{ServicesPage}           & Tabbed list of finalised service orders and drafts with search and sort \\
+			\texttt{/services/new}     & \texttt{CreateServiceOrderPage} & Form to create a finalised service order or save a draft, with inline client/vehicle creation \\
+			\texttt{/services/edit/:id}& \texttt{CreateServiceOrderPage} & Reuses the creation form to edit or finalise an existing draft order \\
+			\texttt{/services/:id}     & \texttt{ServiceOrderDetailsPage}& Order details, live PDF visibility toggles, draft banner, print, and PDF export \\
+			\texttt{/expenses}         & \texttt{ExpensesPage}           & Shop expense ledger, annual revenue-vs-expenses analytics, and monthly breakdown \\
+			\texttt{/settings}         & \texttt{SettingsPage}           & Tabbed configuration for PDF template customisation, automated backups, and CSV import/export \\
 			\bottomrule
 		\end{tabularx}
-		\caption{Application routes}
+		\caption{Application routes in Carjack v2.0.0}
 		\label{tab:routes}
 	\end{table}
 
 	All routes are rendered inside the \texttt{Layout} component, which provides
-	the persistent sidebar navigation. There is no lazy loading; all page
-	components are bundled into a single chunk.
+	the persistent collapsible sidebar. The root \texttt{App} component mounts
+	\texttt{useBackupScheduler()} once for the lifetime of the application window.
 
 	\section{Backend - Tauri and Rust}
 
-	\subsection{Tauri Commands}
-	Carjack does \textbf{not} define any custom Tauri commands. The default
-	Tauri scaffold generates a minimal \texttt{src-tauri/src/main.rs} that
-	registers the application and the required plugins. No additional
-	\texttt{\#[tauri::command]} functions have been authored.
+	\subsection{Tauri Commands and Startup Hooks}
+	Carjack v2.0.0 implements its native backend logic in
+	\texttt{app/src-tauri/src/lib.rs} (invoked from \texttt{src-tauri/src/main.rs}).
+	It registers a startup setup hook and custom \texttt{\#[tauri::command]}
+	handlers:
 
-	All privileged operations (database access) are delegated to the
-	\texttt{plugin-sql} plugin, which exposes its own pre-built command surface
-	over the IPC bridge.
+	\begin{itemize}
+		\item \textbf{\texttt{migrate\_legacy\_database(app\_data\_dir)}} (startup hook):
+		      Executed inside \texttt{tauri::Builder::setup()} before the window
+		      opens. If \texttt{carjack.db} does not yet exist in the v2 app-data
+		      directory (\texttt{com.eduardofreitasf.carjack}), it checks the sibling
+		      legacy directory (\texttt{com.asus.mechanicpro/mechanicpro.db}) and
+		      copies the file automatically so existing v1.x users retain all data.
+		\item \textbf{\texttt{backup\_local\_db(app, target\_dir, filename)}}:
+		      Copies the active \texttt{carjack.db} file from the OS app-data
+		      directory to the user-selected destination directory using the
+		      timestamped filename \texttt{carjack\_backup\_YYYY-MM-DD\_HH-mm.db}.
+		\item \textbf{\texttt{send\_email\_backup(app, host, port, username, password, to\_email)}}:
+		      Reads \texttt{carjack.db} into memory, attaches it as
+		      \texttt{carjack\_backup.db} (\texttt{application/octet-stream}), and
+		      dispatches the message asynchronously over TLS-enabled SMTP via the
+		      \term{lettre} crate inside \texttt{tauri::async\_runtime::spawn\_blocking}.
+	\end{itemize}
+
+	\subsection{Automated Backup Scheduler}
+	Scheduled backups are coordinated from the frontend by
+	\texttt{src/hooks/useBackupScheduler.ts}. When \texttt{backupConfig.enabled}
+	is active in \texttt{useSettingsStore}, the hook runs on application startup
+	and every hour thereafter, comparing \texttt{backupConfig.lastBackupDate}
+	against the configured interval (\texttt{daily}: $\ge 1$ day,
+	\texttt{weekly}: $\ge 7$ days, \texttt{monthly}: $\ge 30$ days). Once the
+	Rust command succeeds, \texttt{lastBackupDate} is updated in the SQLite
+	\texttt{settings} table.
 
 	\subsection{Plugin Usage}
-	A single Tauri plugin is used in production:
+	Three Tauri v2 plugins are registered in \texttt{app/src-tauri/src/lib.rs}:
 
 	\begin{itemize}
 		\item \textbf{\texttt{@tauri-apps/plugin-sql}} (JS) /
-		      \textbf{\texttt{tauri-plugin-sql}} (Rust): Provides \texttt{db.execute()}
-		      and \texttt{db.select()} methods in the TypeScript layer, which are
-		      transmitted over IPC to the Rust side and executed against a local
-		      SQLite file. The plugin is declared in \texttt{tauri.conf.json} under
-		      the \texttt{plugins.sql} key and initialised on first call to
-		      \texttt{Database.load("sqlite:mechanicpro.db")}.
+		      \textbf{\texttt{tauri-plugin-sql}} (Rust, \texttt{sqlite} feature):
+		      Provides \texttt{db.execute()} and \texttt{db.select()} over IPC against
+		      \texttt{sqlite:carjack.db}.
+		\item \textbf{\texttt{@tauri-apps/plugin-dialog}} (JS) /
+		      \textbf{\texttt{tauri-plugin-dialog}} (Rust):
+		      Provides native OS directory selection dialogs used by
+		      \texttt{BackupConfigForm.tsx} to pick the local backup destination.
+		\item \textbf{\texttt{@tauri-apps/plugin-opener}} (JS) /
+		      \textbf{\texttt{tauri-plugin-opener}} (Rust):
+		      Enables opening external URLs or files with the operating system's
+		      default handler.
 	\end{itemize}
 
 	\section{IPC Communication}
 	\label{sec:ipc}
 	The \term{IPC bridge} in Tauri transmits messages as JSON over a local
-	channel between the WebView and the Rust process. In Carjack, IPC
-	calls are never made directly by application code. Instead, all IPC
-	is mediated through the service layer:
+	channel between the WebView and the Rust process. Carjack uses two IPC
+	patterns:
 
 	\begin{enumerate}
-		\item A service function calls \texttt{db.execute(sql, params)} or
-		      \texttt{db.select<T[]>(sql, params)}.
-		\item The plugin serialises the query string and the parameter array
-		      to JSON and dispatches a Tauri \texttt{invoke()} call internally.
-		\item The Rust plugin handler deserialises the payload, binds the
-		      parameters, executes the query, and serialises the row results back
-		      to JSON.
-		\item The TypeScript \texttt{Promise} resolves with the typed result.
+		\item \textbf{SQL Plugin Queries (via Services)}: Service modules call
+		      \texttt{db.execute(sql, params)} or \texttt{db.select<T[]>(sql, params)}.
+		      Parameters are passed as positional arrays using \texttt{?} placeholders
+		      to prevent SQL injection on bound values.
+		\item \textbf{Custom Command Invocation (via \texttt{@tauri-apps/api/core})}:
+		      \texttt{useBackupScheduler.ts} calls
+		      \texttt{invoke("backup\_local\_db", ...)} or
+		      \texttt{invoke("send\_email\_backup", ...)}, serialising arguments to
+		      JSON and awaiting a typed \texttt{Result<(), String>} from Rust.
 	\end{enumerate}
 
-	SQL parameters are always passed as a positional array (using \texttt{?}
-	placeholders), which prevents SQL injection. Errors thrown on the Rust side
-	are propagated as rejected \texttt{Promise}s and caught by the calling store
-	action, which stores the error message in its \texttt{error} state field.
+	Errors returned from Rust propagate as rejected JavaScript \texttt{Promise}s
+	and are caught by the calling store action or hook.
 
 	\section{Folder Structure}
-	The annotated repository layout is shown in Listing~\ref{lst:tree}.
+	The annotated repository layout for Carjack v2.0.0 is shown in Listing~\ref{lst:tree}.
 
-	\begin{lstlisting}[language=bash, caption={Repository structure}, label={lst:tree}]
+	\begin{lstlisting}[language=bash, caption={Repository structure (v2.0.0)}, label={lst:tree}]
 Carjack/
-+--- app/                        # Vite + React + Tauri frontend project
++--- .github/workflows/        # CI, cross-platform installer builds, release-please
++--- app/                      # Vite + React 19 + Tauri v2 desktop application
 |   +--- src/
-|   |   +--- components/       # Reusable UI components
-|   |   +--- pages/            # Route-level page components
-|   |   +--- services/         # SQL query and business logic modules
-|   |   +--- store/            # Zustand global state stores
-|   |   +--- db.ts             # DB singleton, table init, TypeScript interfaces
-|   |   +--- App.tsx           # Router definition
+|   |   +--- components/       # Modals, profile overlays, PrintTemplate, Settings forms
+|   |   +--- hooks/            # useBackupScheduler.ts
+|   |   +--- pages/            # Dashboard, Clients, Vehicles, Services, Expenses, Settings
+|   |   +--- services/         # 7 SQL query and business logic modules
+|   |   +--- store/            # 5 Zustand global state stores
+|   |   +--- types/            # config.ts (PdfTemplateConfig, BackupConfig, presets)
+|   |   +--- db.ts             # DB singleton, 6-table init, column migrations, interfaces
+|   |   +--- App.tsx           # Router definition and backup scheduler mount
 |   |   +--- App.css           # Global design system styles
 |   |   `--- main.tsx          # React entry point
 |   +--- src-tauri/
 |   |   +--- src/
-|   |   |   `--- main.rs       # Tauri app entry point and plugin registration
-|   |   +--- Cargo.toml        # Rust dependencies
-|   |   `--- tauri.conf.json   # Tauri configuration (app name, version, plugins)
+|   |   |   +--- lib.rs        # Legacy DB migration, backup commands, plugin registration
+|   |   |   `--- main.rs       # Native binary entry point calling carjack_lib::run()
+|   |   +--- Cargo.toml        # Rust dependencies (tauri, plugin-sql/dialog/opener, lettre)
+|   |   `--- tauri.conf.json   # Tauri config (com.eduardofreitasf.carjack, v2.0.0)
 |   +--- package.json
 |   `--- vite.config.ts
-+--- docs/                     # Technical documentation
-|   +--- figures/              # Images referenced in the report
-|   `--- TechnicalReport.tex   # This document
++--- docs/                     # LaTeX manuals and figures
+|   +--- figures/              # UI screenshots referenced in the User Manual
+|   +--- TechnicalReport.tex   # This document
+|   `--- UserManual.tex        # End-user guide
++--- website/                  # Static commercial landing page (React + Vite)
 +--- CHANGELOG.md
 `--- README.md
 	\end{lstlisting}
@@ -734,31 +888,55 @@ Carjack/
 
 	\section{Overview}
 	Carjack uses \term{SQLite} as its sole data store. The database is a
-	single file named \texttt{mechanicpro.db}, managed by the
+	single file named \texttt{carjack.db}, managed by the
 	\texttt{tauri-plugin-sql} Rust plugin. The file is created automatically
 	on first launch and stored in the platform's standard application data
-	directory:
+	directory corresponding to the bundle identifier
+	\texttt{com.eduardofreitasf.carjack}:
 
 	\begin{itemize}
-		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}Carjack\textbackslash{}mechanicpro.db}
-		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/Carjack/mechanicpro.db}
-		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/Carjack/mechanicpro.db}
+		\item \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}com.eduardofreitasf.carjack\textbackslash{}carjack.db}
+		\item \textbf{macOS}: \texttt{\textasciitilde{}/Library/Application Support/com.eduardofreitasf.carjack/carjack.db}
+		\item \textbf{Linux}: \texttt{\textasciitilde{}/.local/share/com.eduardofreitasf.carjack/carjack.db}
 	\end{itemize}
 
 	The schema is initialised idempotently on every application start via
 	\texttt{CREATE TABLE IF NOT EXISTS} and \texttt{CREATE UNIQUE INDEX IF NOT EXISTS}
-	statements executed in \texttt{src/db.ts}. No migration framework is used;
-	the schema is designed to be stable across the v1.0.0 lifecycle.
+	statements executed in \texttt{src/db.ts}, followed by idempotent
+	\texttt{ALTER TABLE} guards (wrapped in \texttt{try/catch}) that add newer
+	columns (\texttt{hide\_price\_in\_pdf}, \texttt{hide\_labor\_in\_pdf},
+	\texttt{is\_draft}) when upgrading an older database file.
+
+	\subsection*{Legacy Database Migration (v1.x to v2.0.0)}
+	Prior to v2.0.0, the application was distributed under the name
+	\emph{MechanicPro} with bundle identifier \texttt{com.asus.mechanicpro} and
+	database filename \texttt{mechanicpro.db}. Because changing the Tauri
+	identifier changes the OS application data directory,
+	\texttt{app/src-tauri/src/lib.rs} executes \texttt{migrate\_legacy\_database()}
+	during the Tauri \texttt{.setup()} phase on every launch:
+
+	\begin{enumerate}
+		\item Checks whether \texttt{carjack.db} already exists in
+		      \texttt{com.eduardofreitasf.carjack}; if present, migration is skipped.
+		\item Looks for the legacy database file in the sibling directory
+		      \texttt{com.asus.mechanicpro/mechanicpro.db}.
+		\item If found, creates the new Carjack data directory if needed and copies
+		      \texttt{mechanicpro.db} to \texttt{carjack.db} (preserving the original
+		      file intact as an implicit safety backup).
+	\end{enumerate}
 
 	\infobox{\textbf{Note:} The SQLite database file is stored in plaintext.
-		No encryption at rest is applied in this version. For sensitive
+		No encryption at rest is applied in v2.0.0. For sensitive
 		deployments, filesystem-level encryption should be considered.}
 
 	\section{Schema}
-	The database consists of four tables. All tables implement a
-	\textbf{soft-delete} pattern: records are never physically removed.
-	Instead, a \texttt{deleted\_at} timestamp is set, and all queries
-	filter on \texttt{deleted\_at IS NULL} to exclude deleted rows.
+	The database consists of \textbf{six tables}. The four core operational
+	entities (\texttt{clients}, \texttt{vehicles}, \texttt{service\_orders}, and
+	\texttt{expenses}) implement a \textbf{soft-delete} pattern: records are
+	never physically removed; instead, a \texttt{deleted\_at} timestamp is set
+	and all active queries filter on \texttt{deleted\_at IS NULL}. The
+	\texttt{service\_operations} child table and the key-value \texttt{settings}
+	table do not use soft deletion.
 
 	\subsection{\texttt{clients}}
 	Stores the vehicle owners registered in the system.
@@ -828,9 +1006,11 @@ Carjack/
 			\texttt{hours}        & REAL    & NOT NULL               & Labour hours worked \\
 			\texttt{hourly\_rate}  & REAL    & NOT NULL               & Labour rate per hour \\
 			\texttt{observations} & TEXT    & ---                    & Optional free-text notes \\
-			\texttt{total\_price}  & REAL    & NOT NULL               & Computed total (labour + operations); stored at insert time \\
-			\texttt{created\_at}  & DATETIME & DEFAULT CURRENT\_TIMESTAMP & Date and time of the service order \\
-			\texttt{deleted\_at}  & DATETIME & ---                   & Soft-delete timestamp; NULL means active \\
+			\texttt{total\_price}      & REAL    & NOT NULL               & Computed total (labour + operations); stored at insert/update time \\
+			\texttt{hide\_labor\_in\_pdf} & INTEGER & NOT NULL, DEFAULT 0 & Boolean flag (\texttt{1} hides labour breakdown on printed/exported PDF) \\
+			\texttt{is\_draft}         & INTEGER & NOT NULL, DEFAULT 0 & Boolean flag (\texttt{1} marks an editable draft excluded from Dashboard stats) \\
+			\texttt{created\_at}       & DATETIME & DEFAULT CURRENT\_TIMESTAMP & Date and time of the service order \\
+			\texttt{deleted\_at}       & DATETIME & ---                   & Soft-delete timestamp; NULL means active \\
 			\bottomrule
 		\end{tabularx}
 		\caption{Schema for the \texttt{service\_orders} table}
@@ -840,32 +1020,192 @@ Carjack/
 	\subsection{\texttt{service\_operations}}
 	Stores the individual line items (parts replaced, repairs performed)
 	that belong to a service order. There is no soft delete on this table;
-	operations are physically deleted when the parent order is soft-deleted
-	(cascade is handled at the application layer).
+	operations are replaced atomically when a draft order is updated and
+	associated with their parent via \texttt{service\_order\_id}.
 
 	\begin{table}[H]
 		\centering
 		\begin{tabularx}{\textwidth}{l l l X}
 			\toprule
-			\textbf{Column}           & \textbf{Type}   & \textbf{Constraints}   & \textbf{Description} \\
+			\textbf{Column}             & \textbf{Type}   & \textbf{Constraints}   & \textbf{Description} \\
 			\midrule
-			\texttt{id}                & INTEGER & PK, AUTOINCREMENT      & Unique operation identifier \\
+			\texttt{id}                 & INTEGER & PK, AUTOINCREMENT      & Unique operation identifier \\
 			\texttt{service\_order\_id} & INTEGER & NOT NULL, FK $\rightarrow$ \texttt{service\_orders.id} & Parent service order \\
-			\texttt{description}       & TEXT    & NOT NULL               & Description of the operation or part \\
-			\texttt{price}             & REAL    & NOT NULL               & Price charged for this line item \\
+			\texttt{description}        & TEXT    & NOT NULL               & Description of the operation or part \\
+			\texttt{price}              & REAL    & NOT NULL               & Price charged for this line item \\
+			\texttt{hide\_price\_in\_pdf} & INTEGER & NOT NULL, DEFAULT 0  & Boolean flag (\texttt{1} hides this item's price on the PDF output) \\
 			\bottomrule
 		\end{tabularx}
 		\caption{Schema for the \texttt{service\_operations} table}
 		\label{tab:operations}
 	\end{table}
 
+	\subsection{\texttt{expenses}}
+	Stores financial expenditures recorded for the shop (e.g., supplies,
+	utilities, tools) used in the Expenses ledger and annual/monthly
+	profit-and-loss analytics.
+
+	\begin{table}[H]
+		\centering
+		\begin{tabularx}{\textwidth}{l l l X}
+			\toprule
+			\textbf{Column}      & \textbf{Type}   & \textbf{Constraints}       & \textbf{Description} \\
+			\midrule
+			\texttt{id}          & INTEGER  & PK, AUTOINCREMENT          & Unique expense identifier \\
+			\texttt{date}        & TEXT     & NOT NULL                   & Expense date stored as ISO \texttt{YYYY-MM-DD} \\
+			\texttt{description} & TEXT     & ---                        & Optional description of the expenditure \\
+			\texttt{cost}        & REAL     & NOT NULL                   & Expenditure amount \\
+			\texttt{receipt\_no} & TEXT     & ---                        & Optional invoice or receipt reference \\
+			\texttt{created\_at} & DATETIME & DEFAULT CURRENT\_TIMESTAMP & Record creation timestamp \\
+			\texttt{deleted\_at} & DATETIME & ---                        & Soft-delete timestamp; NULL means active \\
+			\bottomrule
+		\end{tabularx}
+		\caption{Schema for the \texttt{expenses} table}
+		\label{tab:expenses}
+	\end{table}
+
+	\subsection{\texttt{settings}}
+	A key-value store for application configuration. In v2.0.0, two JSON-encoded
+	keys are persisted by \texttt{useSettingsStore}: \texttt{pdf\_config}
+	(shop branding, base64 logo, colour palette, layout style, table density,
+	visibility toggles, and footer note) and \texttt{backup\_config} (schedule
+	frequency, local folder path, SMTP settings, and \texttt{lastBackupDate}).
+
+	\begin{table}[H]
+		\centering
+		\begin{tabularx}{\textwidth}{l l l X}
+			\toprule
+			\textbf{Column}      & \textbf{Type}   & \textbf{Constraints}       & \textbf{Description} \\
+			\midrule
+			\texttt{key}         & TEXT     & PK                         & Configuration key (\texttt{pdf\_config}, \texttt{backup\_config}) \\
+			\texttt{value}       & TEXT     & NOT NULL                   & JSON-serialised configuration object \\
+			\texttt{updated\_at} & DATETIME & DEFAULT CURRENT\_TIMESTAMP & Last modification timestamp \\
+			\bottomrule
+		\end{tabularx}
+		\caption{Schema for the \texttt{settings} table}
+		\label{tab:settings}
+	\end{table}
+
 	\section{Entity-Relationship Diagram}
-	Figure~\ref{fig:er} illustrates the relationships between the four tables.
+	Figure~\ref{fig:er} illustrates the relationships among the four relational
+	tables alongside the two standalone operational/configuration tables
+	(\texttt{expenses} and \texttt{settings}).
 
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=0.15\textwidth]{figures/er_diagram.png}
-		\caption{Entity-Relationship Diagram for the Carjack database}
+		\resizebox{\textwidth}{!}{%
+		\begin{tikzpicture}[
+			font=\sffamily\scriptsize,
+			entity/.style={
+				draw=Navy, line width=0.8pt, rounded corners=3pt,
+				fill=white, inner sep=0pt, anchor=north
+			},
+			standalone/.style={
+				draw=Blue, line width=0.8pt, dashed, rounded corners=3pt,
+				fill=white, inner sep=0pt, anchor=north
+			},
+			rel/.style={-{Stealth[length=5pt]}, line width=0.9pt, draw=Navy},
+			card/.style={font=\sffamily\scriptsize\bfseries, text=Blue, fill=white, inner sep=2pt}
+		]
+			% --- clients ---
+			\node[entity] (clients) at (0,0) {%
+				\begin{tabular}{@{}l l r@{}}
+					\multicolumn{3}{@{}c@{}}{\colorbox{Navy}{\makebox[4.6cm][c]{\color{white}\bfseries\texttt{clients}}}} \\
+					\texttt{id} & \color{TextGray}INTEGER & \textbf{\color{Blue}PK} \\
+					\texttt{name} & \color{TextGray}TEXT & \color{TextGray}UQ* \\
+					\texttt{phone} & \color{TextGray}TEXT & \\
+					\texttt{created\_at} & \color{TextGray}DATETIME & \\
+					\texttt{deleted\_at} & \color{TextGray}DATETIME & \\
+				\end{tabular}%
+			};
+
+			% --- vehicles ---
+			\node[entity] (vehicles) at (6.0,0) {%
+				\begin{tabular}{@{}l l r@{}}
+					\multicolumn{3}{@{}c@{}}{\colorbox{Navy}{\makebox[4.8cm][c]{\color{white}\bfseries\texttt{vehicles}}}} \\
+					\texttt{id} & \color{TextGray}INTEGER & \textbf{\color{Blue}PK} \\
+					\texttt{client\_id} & \color{TextGray}INTEGER & \textbf{\color{StatusGreen}FK} \\
+					\texttt{plate} & \color{TextGray}TEXT & \color{TextGray}UQ* \\
+					\texttt{brand} & \color{TextGray}TEXT & \\
+					\texttt{model} & \color{TextGray}TEXT & \\
+					\texttt{year} & \color{TextGray}INTEGER & \\
+					\texttt{created\_at} & \color{TextGray}DATETIME & \\
+					\texttt{deleted\_at} & \color{TextGray}DATETIME & \\
+				\end{tabular}%
+			};
+
+			% --- service_orders ---
+			\node[entity] (orders) at (0,-4.4) {%
+				\begin{tabular}{@{}l l r@{}}
+					\multicolumn{3}{@{}c@{}}{\colorbox{Navy}{\makebox[5.2cm][c]{\color{white}\bfseries\texttt{service\_orders}}}} \\
+					\texttt{id} & \color{TextGray}INTEGER & \textbf{\color{Blue}PK} \\
+					\texttt{vehicle\_id} & \color{TextGray}INTEGER & \textbf{\color{StatusGreen}FK} \\
+					\texttt{mileage} & \color{TextGray}INTEGER & \\
+					\texttt{hours} & \color{TextGray}REAL & \\
+					\texttt{hourly\_rate} & \color{TextGray}REAL & \\
+					\texttt{observations} & \color{TextGray}TEXT & \\
+					\texttt{total\_price} & \color{TextGray}REAL & \\
+					\texttt{hide\_labor\_in\_pdf} & \color{TextGray}INTEGER & \\
+					\texttt{is\_draft} & \color{TextGray}INTEGER & \\
+					\texttt{created\_at} & \color{TextGray}DATETIME & \\
+					\texttt{deleted\_at} & \color{TextGray}DATETIME & \\
+				\end{tabular}%
+			};
+
+			% --- service_operations ---
+			\node[entity] (ops) at (6.0,-4.8) {%
+				\begin{tabular}{@{}l l r@{}}
+					\multicolumn{3}{@{}c@{}}{\colorbox{Navy}{\makebox[5.2cm][c]{\color{white}\bfseries\texttt{service\_operations}}}} \\
+					\texttt{id} & \color{TextGray}INTEGER & \textbf{\color{Blue}PK} \\
+					\texttt{service\_order\_id} & \color{TextGray}INTEGER & \textbf{\color{StatusGreen}FK} \\
+					\texttt{description} & \color{TextGray}TEXT & \\
+					\texttt{price} & \color{TextGray}REAL & \\
+					\texttt{hide\_price\_in\_pdf} & \color{TextGray}INTEGER & \\
+				\end{tabular}%
+			};
+
+			% --- Standalone: expenses ---
+			\node[standalone] (expenses) at (12.2,0) {%
+				\begin{tabular}{@{}l l r@{}}
+					\multicolumn{3}{@{}c@{}}{\colorbox{Blue}{\makebox[4.6cm][c]{\color{white}\bfseries\texttt{expenses}}}} \\
+					\texttt{id} & \color{TextGray}INTEGER & \textbf{\color{Blue}PK} \\
+					\texttt{date} & \color{TextGray}TEXT & \\
+					\texttt{description} & \color{TextGray}TEXT & \\
+					\texttt{cost} & \color{TextGray}REAL & \\
+					\texttt{receipt\_no} & \color{TextGray}TEXT & \\
+					\texttt{created\_at} & \color{TextGray}DATETIME & \\
+					\texttt{deleted\_at} & \color{TextGray}DATETIME & \\
+				\end{tabular}%
+			};
+
+			% --- Standalone: settings ---
+			\node[standalone] (settings) at (12.2,-4.8) {%
+				\begin{tabular}{@{}l l r@{}}
+					\multicolumn{3}{@{}c@{}}{\colorbox{Blue}{\makebox[4.6cm][c]{\color{white}\bfseries\texttt{settings}}}} \\
+					\texttt{key} & \color{TextGray}TEXT & \textbf{\color{Blue}PK} \\
+					\texttt{value} & \color{TextGray}TEXT & \\
+					\texttt{updated\_at} & \color{TextGray}DATETIME & \\
+				\end{tabular}%
+			};
+
+			% --- Relationships ---
+			\draw[rel] (clients.east) -- node[above, card] {1 : N (owns)} (vehicles.west);
+			\draw[rel] (vehicles.south) -- ++(0,-0.45) -| node[pos=0.25, above, card] {1 : N (has)} (orders.north);
+			\draw[rel] (orders.east) -- node[above, card] {1 : N (includes)} (ops.west);
+
+			% --- Standalone group box ---
+			\begin{scope}[on background layer]
+				\node[draw=RuleGray, fill=LightGray!60, rounded corners=5pt, inner sep=8pt,
+					fit=(expenses)(settings),
+					label={[anchor=south, font=\sffamily\scriptsize\bfseries, text=TextGray]south:Standalone Tables (No FKs)}] {};
+			\end{scope}
+
+			% --- Legend ---
+			\node[anchor=north west, font=\sffamily\scriptsize, text=TextGray] at (0,-9.5)
+				{\textbf{Legend:} \textbf{\color{Blue}PK} = Primary Key \quad \textbf{\color{StatusGreen}FK} = Foreign Key \quad \textbf{UQ*} = Partial Unique Index (\texttt{WHERE deleted\_at IS NULL})};
+		\end{tikzpicture}%
+		}
+		\caption{Entity-Relationship Diagram for the Carjack v2.0.0 database}
 		\label{fig:er}
 	\end{figure}
 
@@ -881,24 +1221,35 @@ Carjack/
 		      user-friendly error message before the constraint fires.
 		\item \textbf{Licence plate uniqueness}: Equivalent partial unique
 		      index on \texttt{vehicles(plate) WHERE deleted\_at IS NULL}.
-		      Plates are normalised to uppercase before comparison.
-		\item \textbf{Total price calculation}: The \texttt{total\_price} of a
-		      service order is calculated at insert time as:
+		      Plates are trimmed and normalised to uppercase before comparison and storage.
+		\item \textbf{Total price invariance}: The \texttt{total\_price} of a
+		      service order is calculated at creation (or draft update) time as:
 		      \[
 		        \texttt{total\_price} = (\texttt{hours} \times \texttt{hourly\_rate})
 		        + \sum_{\text{operations}} \texttt{price}
 		      \]
-		      The value is stored in the database and not recalculated on read,
-		      ensuring historical records remain accurate even if rates change.
+		      The value is stored in the database and never recalculated on read,
+		      ensuring historical financial records remain invariant even if rates change.
+		\item \textbf{Draft exclusion from statistics}: Service orders with
+		      \texttt{is\_draft = 1} are editable and listed exclusively under the
+		      \emph{Rascunhos} tab. All queries in \texttt{dashboardService.ts}
+		      filter on \texttt{is\_draft = 0} so unfinalised work does not distort
+		      Dashboard KPIs or revenue charts.
+		\item \textbf{PDF visibility controls}: Both \texttt{service\_orders.hide\_labor\_in\_pdf}
+		      and \texttt{service\_operations.hide\_price\_in\_pdf} allow hiding
+		      individual line-item prices or the labour breakdown on client-facing
+		      PDFs without altering the stored \texttt{total\_price}.
 		\item \textbf{Soft deletes}: No \texttt{DELETE} statements are issued
-		      against the three main tables. All queries that list data filter
+		      against \texttt{clients}, \texttt{vehicles}, \texttt{service\_orders},
+		      or \texttt{expenses}. All active listing and analytics queries filter
 		      on \texttt{deleted\_at IS NULL}.
 		\item \textbf{Required fields}: \texttt{clients.name},
 		      \texttt{vehicles.client\_id}, \texttt{vehicles.plate},
 		      \texttt{vehicles.brand}, \texttt{vehicles.model},
 		      \texttt{service\_orders.vehicle\_id}, \texttt{service\_orders.mileage},
 		      \texttt{service\_orders.hours}, \texttt{service\_orders.hourly\_rate},
-		      and \texttt{service\_operations.description} are all \texttt{NOT NULL}.
+		      \texttt{service\_operations.description}, \texttt{expenses.date},
+		      and \texttt{expenses.cost} are all \texttt{NOT NULL}.
 	\end{itemize}
 
 	\section{CSV Format}
@@ -963,11 +1314,29 @@ Carjack/
 		\caption{Services CSV column specification}
 	\end{table}
 
-	\infobox{\textbf{Import ordering dependency:} CSV files must be imported in
-		the following order: \textbf{Clients} first, then \textbf{Vehicles},
-		then \textbf{Services}. Each entity references the previous one by name
-		or plate, and the import will skip rows where the referenced entity is
-		not}
+	\subsection*{Expenses CSV (\texttt{despesas\_\{date\}.csv})}
+	\begin{table}[H]
+		\centering
+		\begin{tabularx}{\textwidth}{l l X}
+			\toprule
+			\textbf{Header}        & \textbf{Type}   & \textbf{Notes} \\
+			\midrule
+			\texttt{ID}            & Integer & Auto-generated database identifier (export only) \\
+			\texttt{Data}          & String  & Required; accepts \texttt{YYYY-MM-DD}, \texttt{DD-MM-YYYY}, or \texttt{DD/MM/YYYY} on import \\
+			\texttt{Descrição}     & String  & Optional expenditure description \\
+			\texttt{Custo}         & Decimal & Required; non-negative cost (comma or dot decimal separator accepted on import) \\
+			\texttt{N\textordmasculine{} Recibo}     & String  & Optional receipt or invoice number \\
+			\bottomrule
+		\end{tabularx}
+		\caption{Expenses CSV column specification}
+	\end{table}
+
+	\infobox{\textbf{Import ordering dependency:} Relational CSV files must be
+		imported in the following order: \textbf{Clients} first, then
+		\textbf{Vehicles}, then \textbf{Services}. Each entity references the
+		previous one by exact client name or licence plate, and the importer
+		skips rows whose referenced parent entity is not found.
+		\textbf{Expenses} are standalone and may be imported in any order.}
     
     % =============================================================
 	%  CHAPTER 5 --- BUILD AND RELEASE
@@ -1065,34 +1434,38 @@ npm run tauri build
 			\textbf{Key}              & \textbf{Value}              & \textbf{Purpose} \\
 			\midrule
 			\texttt{productName}      & \texttt{Carjack}        & Display name used in installers and window title \\
-			\texttt{version}          & \texttt{1.0.0}              & Application version embedded in the installer and About dialog \\
-			\texttt{identifier}       & \texttt{com.asus.mechanicpro} & Reverse-domain bundle identifier; used by the OS for app data directories \\
+			\texttt{mainBinaryName}   & \texttt{Carjack}        & Compiled executable name \\
+			\texttt{version}          & \texttt{2.0.0}          & Application version embedded in the installer and metadata \\
+			\texttt{identifier}       & \texttt{com.eduardofreitasf.carjack} & Reverse-domain bundle identifier; determines OS app-data directory \\
 			\texttt{devUrl}           & \texttt{http://localhost:1420} & URL loaded by Tauri during \texttt{tauri dev} \\
-			\texttt{frontendDist}     & \texttt{../dist}            & Path to the Vite build output, embedded into the binary \\
-			\texttt{windows[0].width} & \texttt{800}                & Initial and minimum window width in pixels \\
-			\texttt{windows[0].height}& \texttt{600}                & Initial and minimum window height in pixels \\
-			\texttt{windows[0].maximized} & \texttt{true}           & Window launches maximised by default \\
-			\texttt{bundle.targets}   & \texttt{"all"}              & Produce all platform-appropriate installer formats \\
+			\texttt{frontendDist}     & \texttt{../dist}        & Path to the Vite build output, embedded into the binary \\
+			\texttt{windows[0].width} & \texttt{800}            & Initial and minimum window width in pixels \\
+			\texttt{windows[0].height}& \texttt{600}            & Initial and minimum window height in pixels \\
+			\texttt{windows[0].maximized} & \texttt{true}       & Window launches maximised by default \\
+			\texttt{security.csp}     & \texttt{null}           & Content Security Policy (currently disabled; tracked for hardening) \\
+			\texttt{bundle.targets}   & \texttt{"all"}          & Produce all platform-appropriate installer formats \\
 			\bottomrule
 		\end{tabularx}
 		\caption{Key \texttt{tauri.conf.json} settings}
 		\label{tab:config}
 	\end{table}
 
-	\infobox{\textbf{Release checklist:} Before building a release, ensure that
-		(1) \texttt{version} in \texttt{tauri.conf.json} is updated,
-		(2) \texttt{version} in \texttt{app/package.json} matches,
-		(3) \texttt{CHANGELOG.md} is updated, and
-		(4) the build passes \texttt{tsc} without errors.}
+	\infobox{\textbf{Release Automation:} Version bumps across
+		\texttt{app/package.json}, \texttt{app/src-tauri/Cargo.toml},
+		\texttt{app/src-tauri/tauri.conf.json}, and \texttt{CHANGELOG.md} are
+		kept in sync automatically via \term{release-please}
+		(\texttt{.github/workflows/release-please.yml}), while
+		\texttt{ci.yml} and \texttt{build-installers.yml} validate builds and
+		produce cross-platform installers.}
 
 	% =============================================================
 	%  CHAPTER 6 --- KNOWN LIMITATIONS
 	% =============================================================
 	\chapter{Known Limitations}
 
-	This chapter documents the known technical limitations of Carjack v1.0.0.
-	These are not bugs; they are deliberate trade-offs made to keep the
-	application simple and maintainable for a single-user, single-machine context.
+	This chapter documents the known technical limitations of Carjack v2.0.0.
+	These are deliberate trade-offs or tracked roadmap items for a single-user,
+	single-machine desktop deployment.
 
 	\begin{itemize}
 		\item \textbf{Single-user only.} The SQLite database file is accessed
@@ -1100,39 +1473,43 @@ npm run tauri build
 		      concurrency control, no shared network database, and no
 		      multi-user or multi-device support.
 
-		\item \textbf{No data encryption at rest.} The \texttt{mechanicpro.db}
-		      file is a standard, unencrypted SQLite file. Any user with access
-		      to the filesystem can open it with any SQLite client. For
-		      deployments handling sensitive data, filesystem-level encryption
-		      (e.g., BitLocker, FileVault) is recommended.
+		\item \textbf{No data encryption at rest.} The \texttt{carjack.db}
+		      file is a standard, unencrypted SQLite file (including SMTP
+		      credentials stored in the \texttt{settings} table when email
+		      backups are enabled). Any user with access to the filesystem can
+		      read the database directly. Filesystem-level encryption (e.g.,
+		      BitLocker, FileVault, LUKS) is recommended until database
+		      encryption and OS keychain storage are added.
 
-		\item \textbf{No automatic backup mechanism.} The application does not
-		      perform automated backups of the database file. The recommended
-		      backup strategy is to periodically copy \texttt{mechanicpro.db}
-		      to an external location or use the CSV export feature.
+		\item \textbf{No in-app backup restore or recycle bin UI.} While
+		      automated local and SMTP email backups are built into v2.0.0,
+		      restoring a \texttt{.db} backup or recovering soft-deleted records
+		      currently requires manual database intervention.
 
 		\item \textbf{No authentication or access control.} Any user who can
 		      launch the application has full read and write access to all data.
-		      There is no login screen, no role-based permissions, and no audit
-		      log.
+		      There is no login screen, app lock, or role-based permission model.
 
-		\item \textbf{No network or cloud synchronisation.} The application is
-		      entirely offline. There is no API, no sync engine, and no ability
-		      to share data between multiple installations automatically.
+		\item \textbf{No cloud synchronisation.} The application is offline-first
+		      with no sync engine or multi-device replication; network access is
+		      used exclusively for optional SMTP email backups.
 
-		\item \textbf{No database migration framework.} Schema changes between
-		      versions require manual migration or a full data re-import. The
-		      v1.0.0 schema is designed to be final for this release cycle.
+		\item \textbf{Lightweight column migrations only.} Schema evolution in
+		      \texttt{src/db.ts} relies on idempotent \texttt{CREATE TABLE IF NOT EXISTS}
+		      and \texttt{ALTER TABLE} guards rather than a versioned migration runner.
 
 		\item \textbf{PDF generation limitations.} Invoice PDFs are generated
-		      using \term{html2canvas} to render an off-screen DOM element.
-		      Complex CSS layouts or non-Latin characters may not render
-		      correctly in all cases. The output is rasterised, not vector-based.
+		      using \term{html2canvas} to rasterise an off-screen DOM element
+		      (\texttt{PrintTemplate.tsx}) into an A4 image embedded in
+		      \term{jsPDF}. Output is rasterised rather than selectable vector text.
 
-		\item \textbf{Import does not update existing records.} The CSV import
-		      feature is append-only. If a client or vehicle already exists with
-		      the same name or plate, the row is silently skipped. There is no
-		      ``upsert'' behaviour.
+		\item \textbf{Append-only CSV import.} The CSV importer skips duplicate
+		      clients/vehicles and rows referencing missing parents rather than
+		      performing an ``upsert''.
+
+		\item \textbf{Single UI locale.} The desktop interface and PDF templates
+		      currently use Portuguese (\texttt{pt-PT}) labels and Euro (\texttt{EUR})
+		      formatting without runtime internationalisation.
 	\end{itemize}
 
 	% =============================================================
@@ -1144,12 +1521,28 @@ npm run tauri build
 
 	\begin{description}[leftmargin=3cm, style=nextline]
 		\item[\term{CRUD}]
-		      Create, Read, Update, Delete - the four basic operations on
+		      Create, Read, Update, Delete --- the four basic operations on
 		      persistent data.
+		\item[\term{Draft Service Order}]
+		      An unfinalised service order (\texttt{is\_draft = 1}) that can be
+		      edited iteratively and is excluded from Dashboard statistics until
+		      finalised.
 		\item[\term{IPC}]
 		      Inter-Process Communication. In Tauri, the mechanism by which the
 		      WebView (frontend) sends messages to the Rust core (backend) and
 		      receives responses.
+		\item[\term{Legacy Migration}]
+		      The automatic one-time startup copy in \texttt{lib.rs} that moves
+		      an existing v1.x \texttt{com.asus.mechanicpro/mechanicpro.db} file
+		      into the v2.0.0 \texttt{com.eduardofreitasf.carjack/carjack.db}
+		      directory on first launch.
+		\item[\term{PDF Template Config}]
+		      JSON configuration object (\texttt{pdf\_config}) stored in the
+		      SQLite \texttt{settings} table that controls invoice branding,
+		      layout style, colours, and element visibility.
+		\item[\term{SMTP}]
+		      Simple Mail Transfer Protocol --- used by the Rust \texttt{lettre}
+		      crate when optional scheduled email backups are enabled.
 		\item[\term{Soft Delete}]
 		      A deletion strategy where records are not physically removed from
 		      the database. Instead, a \texttt{deleted\_at} timestamp is set.
@@ -1180,6 +1573,8 @@ npm run tauri build
 	\begin{itemize}
 		\item Tauri Documentation: \url{https://tauri.app/}
 		\item Tauri SQL Plugin: \url{https://github.com/tauri-apps/tauri-plugin-sql}
+		\item Tauri Dialog Plugin: \url{https://v2.tauri.app/plugin/dialog/}
+		\item Lettre (Rust SMTP Client): \url{https://lettre.rs/}
 		\item React Documentation: \url{https://react.dev/}
 		\item React Router Documentation: \url{https://reactrouter.com/}
 		\item Zustand Documentation: \url{https://zustand.docs.pmnd.rs/}
@@ -1187,6 +1582,7 @@ npm run tauri build
 		\item Vite Documentation: \url{https://vite.dev/}
 		\item recharts Documentation: \url{https://recharts.org/}
 		\item jsPDF Documentation: \url{https://artskydj.github.io/jsPDF/}
+		\item date-fns Documentation: \url{https://date-fns.org/}
 	\end{itemize}
 
 \end{document}
