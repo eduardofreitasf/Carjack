@@ -3,6 +3,9 @@
 .env
 node_modules
 dist
+app/playwright-report/
+app/test-results/
+app/coverage/
 
 *.aux
 *.lof
