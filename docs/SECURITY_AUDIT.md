@@ -70,10 +70,13 @@ All **High** and **Medium** findings have been remediated on branch `security/co
   - Added Rust unit tests verifying atomic commit and full rollback on mid-transaction failure.
 
 ### SEC-05 — Third-Party Dependency Vulnerabilities (High)
-- **Location:** `app/package-lock.json`, `website/package-lock.json`, `.github/workflows/ci.yml`
-- **Risk:** `npm audit` reported 14 vulnerabilities in `app/` (including Critical in `vite` and High in `react-router`, `postcss`, `source-map-js`) and 8 vulnerabilities in `website/` (including Critical in `cross-spawn` and High in `browserslist`, `zod`).
+- **Location:** `app/package-lock.json`, `website/package-lock.json`, `app/src-tauri/Cargo.toml`, `app/src-tauri/Cargo.lock`, `.github/workflows/ci.yml`
+- **Risk:**
+  - `npm audit` reported 14 vulnerabilities in `app/` (including Critical in `vite` and High in `react-router`, `postcss`, `source-map-js`) and 8 vulnerabilities in `website/` (including Critical in `cross-spawn` and High in `browserslist`, `zod`).
+  - `cargo audit` reported 7 vulnerabilities in `app/src-tauri/Cargo.lock` (2 High in `quick-xml`, Medium in `libsqlite3-sys`, `cookie`, `rsa`, plus `rkyv` and `url`) and 13 warnings.
 - **Remediation:**
   - Ran `npm audit fix` in both `app/` and `website/` -> **0 vulnerabilities** reported in both packages.
+  - Upgraded `rusqlite` to `0.41` (updating `libsqlite3-sys` to `0.39.1`, fixing `CVE-2026-119375`) and ran `cargo update` -> `cargo audit` now reports **0 vulnerabilities** (only 6 upstream informational `unmaintained` warnings on transitive Linux D-Bus `zbus_names`/`zvariant` crates with no upstream replacement yet).
   - Added `npm audit --audit-level=high` to both frontend CI jobs and `rustsec/audit-check@v2` to the Rust CI job in `.github/workflows/ci.yml`.
 
 ### SEC-06 — Unallowlisted Dynamic `ORDER BY` Clauses (Medium)
