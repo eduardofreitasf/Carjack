@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.3](https://github.com/eduardofreitasf/Carjack/compare/v2.0.2...v2.0.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **expenses:** exclude draft service orders from revenue analytics ([f774a42](https://github.com/eduardofreitasf/Carjack/commit/f774a42f57e534636f8f574233c65f5f0e69ec94))
+* **expenses:** exclude draft service orders from revenue analytics ([e6978c3](https://github.com/eduardofreitasf/Carjack/commit/e6978c358bae30f4997e2bc69a38d8b5d5663442)), closes [#78](https://github.com/eduardofreitasf/Carjack/issues/78)
+
 ## [2.0.2](https://github.com/eduardofreitasf/Carjack/compare/v2.0.1...v2.0.2) (2026-12-26)
 
 
