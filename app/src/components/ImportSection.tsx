@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Users, Car, Wrench, Upload, CheckCircle, AlertCircle, FileText, Receipt } from "lucide-react";
 import { importService } from "../services/importService";
+import { MAX_CSV_FILE_BYTES } from "../utils/security";
 
 interface ImportOption {
   id: string;
@@ -51,6 +52,13 @@ export function ImportSection() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !activeOption) return;
+
+    if (file.size > MAX_CSV_FILE_BYTES) {
+      setError("O ficheiro CSV excede o limite máximo permitido de 5 MB.");
+      setActiveOption(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
 
     setImporting(activeOption.id);
     setResults(null);

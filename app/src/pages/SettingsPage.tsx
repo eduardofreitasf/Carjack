@@ -3,6 +3,7 @@ import {
   Save,
   RotateCcw,
   CheckCircle,
+  AlertCircle,
   Database,
   Eye,
   FileText,
@@ -17,6 +18,7 @@ import { TemplateConfigForm } from "../components/TemplateConfigForm";
 import { BackupConfigForm } from "../components/BackupConfigForm";
 import { ImportSection } from "../components/ImportSection";
 import { ExportSection } from "../components/ExportSection";
+import { validateLogoFile } from "../utils/security";
 import "./SettingsPage.css";
 
 // Mock Service Order for the real-time Live PDF Preview
@@ -45,10 +47,23 @@ const MOCK_PREVIEW_ORDER: ServiceOrder = {
 type ActiveTab = "pdf_template" | "backup_data";
 
 export function SettingsPage() {
-  const { pdfConfig, backupConfig, loadSettings, updatePdfConfig, updateBackupConfig, resetPdfConfig } = useSettingsStore();
+  const {
+    pdfConfig,
+    backupConfig,
+    hasSmtpPassword,
+    keychainError,
+    loadSettings,
+    updatePdfConfig,
+    updateBackupConfig,
+    saveSmtpPassword,
+    clearSmtpPassword,
+    resetPdfConfig,
+  } = useSettingsStore();
 
   const [formData, setFormData] = useState<PdfTemplateConfig>(pdfConfig);
   const [backupData, setBackupData] = useState<BackupConfig>(backupConfig);
+  const [smtpPasswordInput, setSmtpPasswordInput] = useState("");
+  const [settingsError, setSettingsError] = useState<string | null>(null);
   const [showSavedToast, setShowSavedToast] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>("pdf_template");
   const [zoom, setZoom] = useState(0.45);
@@ -94,10 +109,33 @@ export function SettingsPage() {
   };
 
   const handleSave = async () => {
-    await updatePdfConfig(formData);
-    await updateBackupConfig(backupData);
-    setShowSavedToast(true);
-    setTimeout(() => setShowSavedToast(false), 3000);
+    setSettingsError(null);
+    try {
+      await updatePdfConfig(formData);
+      await updateBackupConfig(backupData);
+      if (smtpPasswordInput.trim().length > 0) {
+        await saveSmtpPassword(smtpPasswordInput);
+        setSmtpPasswordInput("");
+      }
+      setShowSavedToast(true);
+      setTimeout(() => setShowSavedToast(false), 3000);
+    } catch (err) {
+      setSettingsError(
+        err instanceof Error ? err.message : "Erro ao guardar definições."
+      );
+    }
+  };
+
+  const handleClearSmtpPassword = async () => {
+    setSettingsError(null);
+    try {
+      await clearSmtpPassword();
+      setSmtpPasswordInput("");
+    } catch (err) {
+      setSettingsError(
+        err instanceof Error ? err.message : "Erro ao remover password."
+      );
+    }
   };
 
   const handleReset = async () => {
@@ -108,14 +146,22 @@ export function SettingsPage() {
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        handleChange("logoUrl", reader.result as string);
-        handleChange("showLogo", true);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    const validationError = validateLogoFile(file);
+    if (validationError) {
+      setSettingsError(validationError);
+      e.target.value = "";
+      return;
     }
+
+    setSettingsError(null);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      handleChange("logoUrl", reader.result as string);
+      handleChange("showLogo", true);
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -184,6 +230,13 @@ export function SettingsPage() {
       </div>
 
       {/* Tabs Menu */}
+      {settingsError && (
+        <div className="error-banner" style={{ marginBottom: "16px", flexShrink: 0 }}>
+          <AlertCircle size={18} />
+          <span>{settingsError}</span>
+        </div>
+      )}
+
       <div className="tabs-container" style={{ flexShrink: 0 }}>
         <button
           className={`tab-btn ${activeTab === "pdf_template" ? "active" : ""}`}
@@ -274,7 +327,12 @@ export function SettingsPage() {
           {/* Section 1: Automated Backups */}
           <BackupConfigForm
             backupData={backupData}
+            smtpPasswordInput={smtpPasswordInput}
+            hasSmtpPassword={hasSmtpPassword}
+            keychainError={keychainError}
             onBackupChange={handleBackupChange}
+            onSmtpPasswordInputChange={setSmtpPasswordInput}
+            onClearSmtpPassword={handleClearSmtpPassword}
           />
 
           {/* Section 2: CSV Import utility */}

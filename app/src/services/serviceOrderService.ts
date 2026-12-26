@@ -1,8 +1,11 @@
+import { invoke } from "@tauri-apps/api/core";
 import { getDb, ServiceOrder, ServiceOperation } from "../db";
+import { assertSortOrder } from "../utils/security";
 
 export const serviceOrderService = {
   async getServiceOrders(search: string = "", sortOrder: "ASC" | "DESC" = "DESC", isDraft: boolean = false): Promise<ServiceOrder[]> {
     const db = await getDb();
+    const safeSortOrder = assertSortOrder(sortOrder);
     let query = `
       SELECT so.*, v.plate as vehicle_plate, c.name as client_name
       FROM service_orders so
@@ -10,13 +13,13 @@ export const serviceOrderService = {
       JOIN clients c ON v.client_id = c.id
       WHERE so.deleted_at IS NULL AND so.is_draft = ?
     `;
-    let params: any[] = [isDraft ? 1 : 0];
+    const params: (string | number)[] = [isDraft ? 1 : 0];
     if (search.trim() !== "") {
       query += " AND (v.plate LIKE ? OR c.name LIKE ? OR so.observations LIKE ?)";
       const searchParam = `%${search.trim()}%`;
       params.push(searchParam, searchParam, searchParam);
     }
-    query += ` ORDER BY so.created_at ${sortOrder}`;
+    query += ` ORDER BY so.created_at ${safeSortOrder}`;
     return await db.select<ServiceOrder[]>(query, params);
   },
 
@@ -49,29 +52,24 @@ export const serviceOrderService = {
     date: string,
     isDraft: boolean = false
   ): Promise<void> {
-    const db = await getDb();
-    
-    // Calculate total price
-    const operationsTotal = operations.reduce((sum, op) => sum + op.price, 0);
-    const labourTotal = hours * hourlyRate;
-    const totalPrice = operationsTotal + labourTotal;
-
-    // Insert Service Order
-    const result: any = await db.execute(
-      `INSERT INTO service_orders (vehicle_id, mileage, hours, hourly_rate, observations, total_price, hide_labor_in_pdf, is_draft, created_at) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [vehicleId, mileage, hours, hourlyRate, observations, totalPrice, hideLaborInPdf ? 1 : 0, isDraft ? 1 : 0, date]
-    );
-
-    const serviceOrderId = result.lastInsertId;
-
-    // Insert Operations
-    for (const op of operations) {
-      await db.execute(
-        "INSERT INTO service_operations (service_order_id, description, price, hide_price_in_pdf) VALUES (?, ?, ?, ?)",
-        [serviceOrderId, op.description, op.price, op.hide_price_in_pdf ? 1 : 0]
-      );
-    }
+    await getDb();
+    await invoke<number>("create_service_order_tx", {
+      payload: {
+        vehicleId,
+        mileage,
+        hours,
+        hourlyRate,
+        observations,
+        hideLaborInPdf,
+        operations: operations.map((op) => ({
+          description: op.description,
+          price: op.price,
+          hidePriceInPdf: Boolean(op.hide_price_in_pdf),
+        })),
+        date,
+        isDraft,
+      },
+    });
   },
 
   async updateServiceOrder(
@@ -86,31 +84,25 @@ export const serviceOrderService = {
     date: string,
     isDraft: boolean
   ): Promise<void> {
-    const db = await getDb();
-    
-    // Calculate total price
-    const operationsTotal = operations.reduce((sum, op) => sum + op.price, 0);
-    const labourTotal = hours * hourlyRate;
-    const totalPrice = operationsTotal + labourTotal;
-
-    // Update Service Order
-    await db.execute(
-      `UPDATE service_orders 
-       SET vehicle_id = ?, mileage = ?, hours = ?, hourly_rate = ?, observations = ?, total_price = ?, hide_labor_in_pdf = ?, is_draft = ?, created_at = ?
-       WHERE id = ?`,
-      [vehicleId, mileage, hours, hourlyRate, observations, totalPrice, hideLaborInPdf ? 1 : 0, isDraft ? 1 : 0, date, id]
-    );
-
-    // Delete existing operations
-    await db.execute("DELETE FROM service_operations WHERE service_order_id = ?", [id]);
-
-    // Insert Operations
-    for (const op of operations) {
-      await db.execute(
-        "INSERT INTO service_operations (service_order_id, description, price, hide_price_in_pdf) VALUES (?, ?, ?, ?)",
-        [id, op.description, op.price, op.hide_price_in_pdf ? 1 : 0]
-      );
-    }
+    await getDb();
+    await invoke<void>("update_service_order_tx", {
+      id,
+      payload: {
+        vehicleId,
+        mileage,
+        hours,
+        hourlyRate,
+        observations,
+        hideLaborInPdf,
+        operations: operations.map((op) => ({
+          description: op.description,
+          price: op.price,
+          hidePriceInPdf: Boolean(op.hide_price_in_pdf),
+        })),
+        date,
+        isDraft,
+      },
+    });
   },
 
   async getVehicleHistory(vehicleId: number): Promise<ServiceOrder[]> {

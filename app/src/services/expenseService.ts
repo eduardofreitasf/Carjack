@@ -1,4 +1,5 @@
 import { getDb, Expense } from "../db";
+import { assertExpenseSortColumn, assertSortOrder } from "../utils/security";
 
 export interface MonthAnalytics {
   totalExpenses: number;
@@ -65,8 +66,9 @@ export const expenseService = {
       params.push(costMax);
     }
 
-    const col = sortBy === "cost" ? "cost" : "date";
-    query += ` ORDER BY ${col} ${sortOrder}`;
+    const col = assertExpenseSortColumn(sortBy);
+    const safeOrder = assertSortOrder(sortOrder);
+    query += ` ORDER BY ${col} ${safeOrder}`;
 
     return await db.select<Expense[]>(query, params);
   },

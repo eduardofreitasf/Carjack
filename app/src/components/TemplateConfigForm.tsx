@@ -95,7 +95,7 @@ export function TemplateConfigForm({
               <label className="btn-secondary btn-sm-upload">
                 <Upload size={16} />
                 <span>Carregar Imagem</span>
-                <input type="file" accept="image/*" onChange={onLogoUpload} style={{ display: "none" }} />
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} style={{ display: "none" }} />
               </label>
 
               {formData.logoUrl && (

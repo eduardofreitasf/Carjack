@@ -2,6 +2,7 @@ import { clientService } from "./clientService";
 import { vehicleService } from "./vehicleService";
 import { serviceOrderService } from "./serviceOrderService";
 import { expenseService } from "./expenseService";
+import { sanitizeCsvCell } from "../utils/security";
 
 function downloadCsv(filename: string, csvContent: string) {
   const BOM = "\uFEFF"; // UTF-8 BOM for Excel compatibility
@@ -15,9 +16,8 @@ function downloadCsv(filename: string, csvContent: string) {
 }
 
 function escapeCsv(value: string | number | null | undefined): string {
-  if (value === null || value === undefined) return "";
-  const str = String(value);
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  const str = sanitizeCsvCell(value);
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
