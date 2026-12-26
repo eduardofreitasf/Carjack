@@ -1,6 +1,6 @@
 [package]
 name = "Carjack"
-version = "2.0.1"
+version = "2.0.2"
 description = "Desktop management system for mechanic shops"
 authors = ["Eduardo"]
 edition = "2021"
