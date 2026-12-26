@@ -8,6 +8,7 @@ import { ServiceOrder } from "../db";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { PrintTemplate } from "../components/PrintTemplate";
 import { useSettingsStore } from "../store/useSettingsStore";
+import { sanitizeFilenameSegment } from "../utils/security";
 
 
 export function ServiceOrderDetailsPage() {
@@ -74,7 +75,7 @@ export function ServiceOrderDetailsPage() {
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
 
       // Build filename: plate_date.pdf
-      const plate = (order.vehicle_plate || 'sem-matricula').replace(/[\s/\\]/g, '-');
+      const plate = sanitizeFilenameSegment(order.vehicle_plate, 'sem-matricula');
       const date = new Date(order.created_at).toLocaleDateString('pt-PT').replace(/\//g, '-');
       const filename = `${plate}_${date}.pdf`;
 

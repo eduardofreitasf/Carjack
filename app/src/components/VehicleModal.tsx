@@ -105,6 +105,7 @@ export function VehicleModal({ isOpen, onClose, onSuccess, vehicle, defaultClien
               type="text"
               className="form-input"
               required
+              maxLength={24}
               placeholder="Ex: AA-00-00"
               value={plate}
               onChange={(e) => setPlate(e.target.value)}
@@ -118,6 +119,7 @@ export function VehicleModal({ isOpen, onClose, onSuccess, vehicle, defaultClien
                 className="form-input"
                 style={{ width: '100%' }}
                 required
+                maxLength={60}
                 placeholder="Ex: Toyota"
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
@@ -130,6 +132,7 @@ export function VehicleModal({ isOpen, onClose, onSuccess, vehicle, defaultClien
                 className="form-input"
                 style={{ width: '100%' }}
                 required
+                maxLength={80}
                 placeholder="Ex: Corolla"
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
@@ -140,6 +143,8 @@ export function VehicleModal({ isOpen, onClose, onSuccess, vehicle, defaultClien
             <label>Ano (Opcional)</label>
             <input
               type="number"
+              min={1900}
+              max={2100}
               className="form-input"
               placeholder="Ex: 2022"
               value={year}

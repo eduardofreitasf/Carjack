@@ -30,6 +30,7 @@ export function TemplateConfigForm({
             <input
               type="text"
               className="form-input"
+              maxLength={120}
               value={formData.companyName}
               onChange={(e) => onChange("companyName", e.target.value)}
               placeholder="ex: Garagem Central"
@@ -41,6 +42,7 @@ export function TemplateConfigForm({
             <input
               type="text"
               className="form-input"
+              maxLength={200}
               value={formData.tagline}
               onChange={(e) => onChange("tagline", e.target.value)}
               placeholder="ex: Manutenção e Reparação Automóvel"
@@ -53,6 +55,7 @@ export function TemplateConfigForm({
               <input
                 type="text"
                 className="form-input"
+                maxLength={32}
                 value={formData.vatNumber}
                 onChange={(e) => onChange("vatNumber", e.target.value)}
                 placeholder="500 000 000"
@@ -63,6 +66,7 @@ export function TemplateConfigForm({
               <input
                 type="text"
                 className="form-input"
+                maxLength={32}
                 value={formData.phone}
                 onChange={(e) => onChange("phone", e.target.value)}
                 placeholder="+351 910 000 000"
@@ -75,6 +79,7 @@ export function TemplateConfigForm({
             <input
               type="text"
               className="form-input"
+              maxLength={240}
               value={formData.address}
               onChange={(e) => onChange("address", e.target.value)}
               placeholder="Rua Principal nº 123, Lisboa"
@@ -95,7 +100,7 @@ export function TemplateConfigForm({
               <label className="btn-secondary btn-sm-upload">
                 <Upload size={16} />
                 <span>Carregar Imagem</span>
-                <input type="file" accept="image/*" onChange={onLogoUpload} style={{ display: "none" }} />
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} style={{ display: "none" }} />
               </label>
 
               {formData.logoUrl && (
@@ -155,6 +160,7 @@ export function TemplateConfigForm({
                   <input
                     type="text"
                     className="form-input color-text-input"
+                    maxLength={7}
                     value={formData.primaryColor}
                     onChange={(e) => onChange("primaryColor", e.target.value)}
                   />
@@ -173,6 +179,7 @@ export function TemplateConfigForm({
                   <input
                     type="text"
                     className="form-input color-text-input"
+                    maxLength={7}
                     value={formData.headerBgColor}
                     onChange={(e) => onChange("headerBgColor", e.target.value)}
                   />
@@ -348,6 +355,7 @@ export function TemplateConfigForm({
               <textarea
                 className="form-input"
                 rows={4}
+                maxLength={500}
                 value={formData.footerNote}
                 onChange={(e) => onChange("footerNote", e.target.value)}
                 placeholder="ex: Obrigado pela preferência! Pagamento a 30 dias. IBAN: PT50 0000 0000..."
