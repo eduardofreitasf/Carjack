@@ -75,6 +75,71 @@ describe("expenseService and dashboardService", () => {
     expect(monthly.dailyBreakdown).toHaveLength(31);
   });
 
+  it("excludes draft and soft-deleted service orders from expense revenue analytics", async () => {
+    await clientService.createClient("Inês Martins", "919876543");
+    const [client] = await clientService.getClients();
+    await vehicleService.createVehicle(client.id, "DD-34-EE", "Renault", "Clio", 2021);
+    const [vehicle] = await vehicleService.getVehicles();
+
+    await expenseService.createExpense({
+      date: "2026-12-05",
+      description: "Peças",
+      cost: 100,
+      receipt_no: "FAT-10",
+    });
+
+    // Finalized order: 250€ on Dec 10
+    await serviceOrderService.createServiceOrder(
+      vehicle.id,
+      50000,
+      2,
+      50,
+      "Finalized",
+      false,
+      [{ description: "Embraiagem", price: 150, hide_price_in_pdf: false }],
+      "2026-12-10",
+      false
+    );
+    // Draft order: 900€ on Dec 10 (must be excluded)
+    await serviceOrderService.createServiceOrder(
+      vehicle.id,
+      50100,
+      10,
+      50,
+      "Draft",
+      false,
+      [{ description: "Orçamento motor", price: 400, hide_price_in_pdf: false }],
+      "2026-12-10",
+      true
+    );
+    // Soft-deleted finalized order: 500€ on Dec 12 (must be excluded)
+    await serviceOrderService.createServiceOrder(
+      vehicle.id,
+      50200,
+      5,
+      100,
+      "Deleted",
+      false,
+      [],
+      "2026-12-12",
+      false
+    );
+    const finalizedOrders = await serviceOrderService.getServiceOrders("", "DESC", false);
+    const toDelete = finalizedOrders.find((o) => o.observations === "Deleted")!;
+    await serviceOrderService.deleteServiceOrder(toDelete.id);
+
+    const annual = await expenseService.getAnalytics(2026);
+    expect(annual.totalRevenue).toBeCloseTo(250, 2);
+    expect(annual.netResult).toBeCloseTo(150, 2);
+    expect(annual.monthlyTrend[11].receita).toBeCloseTo(250, 2);
+
+    const monthly = await expenseService.getMonthAnalytics(2026, 12);
+    expect(monthly.totalRevenue).toBeCloseTo(250, 2);
+    expect(monthly.netResult).toBeCloseTo(150, 2);
+    expect(monthly.dailyBreakdown[9].revenue).toBeCloseTo(250, 2); // Dec 10
+    expect(monthly.dailyBreakdown[11].revenue).toBe(0); // Dec 12
+  });
+
   it("excludes drafts and soft-deleted entities from dashboardService.getStats()", async () => {
     await clientService.createClient("Pedro Costa", "968456321");
     await clientService.createClient("Cliente Removido", null);
