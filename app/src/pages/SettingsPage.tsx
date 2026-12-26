@@ -16,6 +16,7 @@ import { PrintTemplate } from "../components/PrintTemplate";
 import { ServiceOrder } from "../db";
 import { TemplateConfigForm } from "../components/TemplateConfigForm";
 import { BackupConfigForm } from "../components/BackupConfigForm";
+import { RestoreBackupSection } from "../components/RestoreBackupSection";
 import { ImportSection } from "../components/ImportSection";
 import { ExportSection } from "../components/ExportSection";
 import { validateLogoFile } from "../utils/security";
@@ -337,7 +338,10 @@ export function SettingsPage() {
             onClearSmtpPassword={handleClearSmtpPassword}
           />
 
-          {/* Section 2: CSV Import utility */}
+          {/* Section 2: Safe One-Click Backup Restore */}
+          <RestoreBackupSection />
+
+          {/* Section 3: CSV Import utility */}
           <ImportSection />
 
           {/* Section 3: CSV Export utility */}
