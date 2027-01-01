@@ -15,7 +15,7 @@
     "seed:reset": "npm install --no-save better-sqlite3 && node scripts/reset.js && node scripts/seed.js"
   },
   "dependencies": {
-    "@fontsource/inter": "^6.0.0",
+    "@fontsource/inter": "^6.0.1",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2",
